@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《潮汐之约》3D 心理恐怖生存游戏 — 实机展示与配音试听</title>
+<style>
+  :root{--bg:#0b1018;--card:#131b29;--card2:#182336;--line:#25344d;--accent:#f59e0b;--teal:#2dd4bf;--blue:#60a5fa;--text:#eef3fa;--muted:#94a3b8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 72px}
+  .hero{background:linear-gradient(135deg,#131f33,#182438);border:1px solid var(--line);border-radius:18px;padding:28px 30px;margin-bottom:26px}
+  .hero h1{margin:0 0 8px;font-size:26px}
+  .hero p{margin:0;color:var(--muted);max-width:780px;font-size:14.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(45,212,191,.13);color:var(--teal);border:1px solid rgba(45,212,191,.28)}
+  .badge.warm{background:rgba(245,158,11,.14);color:#fcd34d;border-color:rgba(245,158,11,.3)}
+  .badge.blue{background:rgba(96,165,250,.14);color:#93c5fd;border-color:rgba(96,165,250,.3)}
+  h2{font-size:18px;margin:30px 0 14px;border-left:3px solid var(--accent);padding-left:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin:0 0 8px;font-size:15.5px;color:#fde68a}
+  .card p,.card li{font-size:13.5px;color:var(--muted)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;transition:transform .18s}
+  figure:hover{transform:translateY(-2px);border-color:var(--blue)}
+  figure img{width:100%;display:block;object-fit:cover}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  .audio-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .audio-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .audio-item strong{display:block;font-size:13.5px;margin-bottom:8px;color:var(--text)}
+  audio{width:100%;height:36px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;background:var(--accent);color:#111;font-weight:700;font-size:14px;cursor:pointer;border:none}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);font-weight:600}
+  .note{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:12px;padding:14px 16px;font-size:13.5px;color:#fde68a;margin-top:16px}
+  dialog{background:#070b11;border:1px solid var(--line);border-radius:14px;padding:12px;max-width:95vw;max-height:95vh}
+  dialog::backdrop{background:rgba(0,0,0,.85)}
+  dialog img{max-width:90vw;max-height:86vh;display:block;border-radius:8px}
+
+.hero-flex{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.hero-icon{width:92px;height:92px;border-radius:18px;border:1px solid var(--line);object-fit:cover}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-flex">
+      <img class="hero-icon" src="./宣传图与实机截图/icon_512x512.png" alt="游戏图标" onclick="zoom(this.src)" style="cursor:zoom-in">
+      <div style="flex:1;min-width:260px">
+        <h1>《潮汐之约》（The Tide's Promise）</h1>
+        <p>“暴雨停歇之前，我在灯塔上替你留了一盏灯。”——开放 3D 第一人称心理恐怖 × 动作生存 × 浪漫双结局叙事游戏（TapTap Maker / UrhoX 3D + Lua 独立开发）。</p>
+        <div class="badges">
+          <span class="badge">UrhoX 3D 第一人称</span>
+          <span class="badge warm">15+ 模块 Lua 架构（640 KB 源码）</span>
+          <span class="badge blue">3 种差异化暗影 AI + 3 阶段灯塔 Boss 战</span>
+          <span class="badge">真人配音磁带 &amp; 双结局画廊</span>
+        </div>
+      </div>
+    </div>
+    <div class="note" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <span>💡 本作已完整移植为离线 3D 第一人称网页版（含原版真人配音磁带、暗影猎手与北崖灯塔 Boss 战），点击右侧按钮即可零安装开玩；完整 TapTap Maker Lua 源码位于 <code>游戏源码/</code>。</span>
+      <a class="btn" href="./点我直接游玩_潮汐之约3D.html" target="_blank">🔦 立即游玩 3D 网页版</a>
+    </div>
+  </div>
+
+  <h2>一、1080p 实机截图与美术原画（点击放大）</h2>
+  <div class="gallery">
+    <figure onclick="zoom('./宣传图与实机截图/cover_1920x1080.png')"><img src="./宣传图与实机截图/cover_1920x1080.png" alt="封面"><figcaption>宣传封面（1920×1080）：暴雨雾港码头与旋转灯塔</figcaption></figure>
+    <figure onclick="zoom('./宣传图与实机截图/screenshot_1_title.png')"><img src="./宣传图与实机截图/screenshot_1_title.png" alt="标题实景"><figcaption>实机截图 1：暴雨雾港 3D 动态标题实景</figcaption></figure>
+    <figure onclick="zoom('./宣传图与实机截图/screenshot_2_boss.png')"><img src="./宣传图与实机截图/screenshot_2_boss.png" alt="Boss战"><figcaption>实机截图 2：北崖灯塔 7.5 米高「深渊巨潮心魔」Boss 战与求生 HUD</figcaption></figure>
+    <figure onclick="zoom('./宣传图与实机截图/screenshot_3_postcard.png')"><img src="./宣传图与实机截图/screenshot_3_postcard.png" alt="手绘明信片"><figcaption>美术原画：林汐手绘灯塔破晓明信片（隐藏真结局信物）</figcaption></figure>
+  </div>
+
+  <h2>二、游戏原声配乐与剧情语音磁带试听（浏览器直播）</h2>
+  <div class="audio-list">
+    <div class="audio-item"><strong>🎵 原声配乐 1 · 雾港雨夜（Fog Harbor Rainy Night）</strong><audio controls preload="none" src="./游戏资源/assets/audio/Fog_Harbor_Rainy_Night_20261201131818.mp3"></audio></div>
+    <div class="audio-item"><strong>🎵 原声配乐 2 · 破晓之约（The Tide's Promise Dawn）</strong><audio controls preload="none" src="./游戏资源/assets/audio/The_Tides_Promise_Dawn_20261201131931.mp3"></audio></div>
+    <div class="audio-item"><strong>📼 林汐语音磁带 #1</strong><audio controls preload="none" src="./游戏资源/assets/audio/voice/linxi_tape1_1_482e1c9c3a362edb.ogg"></audio></div>
+    <div class="audio-item"><strong>📼 林汐语音磁带 #2</strong><audio controls preload="none" src="./游戏资源/assets/audio/voice/linxi_tape2_1_482e1c9c3a362edb.ogg"></audio></div>
+    <div class="audio-item"><strong>📼 林汐语音磁带 #3</strong><audio controls preload="none" src="./游戏资源/assets/audio/voice/linxi_tape3_1_482e1c9c3a362edb.ogg"></audio></div>
+    <div class="audio-item"><strong>📼 林汐语音磁带 #4</strong><audio controls preload="none" src="./游戏资源/assets/audio/voice/linxi_tape4_1_482e1c9c3a362edb.ogg"></audio></div>
+    <div class="audio-item"><strong>📼 林汐语音磁带 #5</strong><audio controls preload="none" src="./游戏资源/assets/audio/voice/linxi_tape5_1_482e1c9c3a362edb.ogg"></audio></div>
+    <div class="audio-item"><strong>✨ 灯塔重启 · 破晓重逢语音</strong><audio controls preload="none" src="./游戏资源/assets/audio/voice/linxi_reunion_1_1_482e1c9c3a362edb.ogg"></audio></div>
+  </div>
+
+  <h2>三、核心玩法与工程架构亮点</h2>
+  <div class="grid">
+    <div class="card"><h3>纯黑光影求生系统</h3><p>夜晚唯有手电筒与绯红信号照明弹可照亮视野；加入电量管理、手摇应急发电（发声引怪的风险博弈）与听觉危险雷达。</p></div>
+    <div class="card"><h3>三种机制迥异的暗影猎手</h3><p><code>HorrorAI.lua</code> 与 <code>CombatDirector.lua</code> 实现强光破盾放逐的「追猎潮影」、盯住石化/移开瞬移的「凝视木偶」、空中光爆反杀的「伏击影蛛」。</p></div>
+    <div class="card"><h3>15+ 模块化 3D 代码架构</h3><p>包含 <code>WorldBuilder.lua</code>（105 KB 3D 孤岛构建）、<code>PlayerController.lua</code>（键鼠+触屏摇杆+防3D眩晕）、<code>UIController.lua</code>、<code>StoryData.lua</code> 与 <code>SaveManager.lua</code>。</p></div>
+  </div>
+</div>
+
+<dialog id="lb" onclick="this.close()"></dialog>
+<script>function zoom(src){const d=document.getElementById('lb');d.innerHTML='<img src="'+src+'" alt="放大预览">';d.showModal();}</script>
+
+</body></html>

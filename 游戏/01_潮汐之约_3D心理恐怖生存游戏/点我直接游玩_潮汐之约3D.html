@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>潮汐之约 · The Tide's Promise（3D 第一人称网页可玩版）</title>
+<link rel="icon" href="./宣传图与实机截图/icon_512x512.png">
+<style>
+  :root{
+    --bg:#05080f; --panel:rgba(8,13,22,.88); --line:rgba(148,184,225,.24);
+    --amber:#f5b942; --cyan:#67e8f9; --crimson:#f43f5e; --text:#eef4fc; --muted:#93a7c2;
+  }
+  *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  canvas#view{display:block;width:100vw;height:100vh;background:#020408;cursor:crosshair}
+
+  /* Title Screen */
+  #titleScreen{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,rgba(4,8,16,.76),rgba(6,12,24,.88)),url('./宣传图与实机截图/cover_1920x1080.png') center/cover no-repeat}
+  .title-box{max-width:620px;width:100%;background:rgba(7,12,22,.86);border:1.5px solid rgba(103,232,249,.32);border-radius:20px;padding:30px 30px 26px;backdrop-filter:blur(8px);box-shadow:0 28px 70px rgba(0,0,0,.7)}
+  .title-box h1{margin:0 0 6px;font-size:34px;letter-spacing:4px;color:#fff6e3}
+  .title-en{font-size:12px;letter-spacing:4px;color:var(--cyan);opacity:.85;margin-bottom:14px}
+  .title-quote{font-style:italic;color:#fde68a;font-size:15px;margin:0 0 14px;border-left:3px solid var(--amber);padding-left:12px}
+  .title-desc{color:var(--muted);font-size:13.5px;line-height:1.7;margin:0 0 20px}
+  .title-btns{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{border:1px solid var(--line);background:rgba(20,32,52,.9);color:var(--text);padding:10px 18px;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn-main{background:linear-gradient(135deg,#f5b942,#d97706);color:#140a00;border-color:#fcd34d}
+  .btn-main:hover{color:#140a00;filter:brightness(1.08)}
+  .btn-boss{background:linear-gradient(135deg,#9f1239,#be123c);color:#fff;border-color:#fb7185}
+  .key-legend{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}
+  .key-legend b{color:#e2eeff}
+
+  /* In-game HUD */
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
+  #hud.on{display:block}
+  .hud-tl{position:absolute;top:14px;left:16px;display:flex;flex-direction:column;gap:6px}
+  .zone-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;backdrop-filter:blur(4px)}
+  .zone-card strong{display:block;font-size:15px;color:#fde68a}
+  .zone-card small{font-size:11.5px;color:var(--muted)}
+  .obj-card{background:var(--panel);border-left:3px solid var(--cyan);border-radius:8px;padding:6px 12px;font-size:12.5px;color:#d6f5ff;max-width:340px}
+
+  .hud-tr{position:absolute;top:14px;right:16px;display:flex;gap:8px;align-items:flex-start;pointer-events:auto}
+  .radar-box{width:112px;height:112px;border-radius:50%;background:rgba(4,9,16,.84);border:1.5px solid rgba(103,232,249,.36);position:relative;overflow:hidden}
+  #miniMap{width:112px;height:112px;display:block}
+
+  .hud-bl{position:absolute;bottom:16px;left:16px;display:flex;flex-direction:column;gap:7px;width:236px}
+  .bar-row{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px}
+  .bar-lbl{display:flex;justify-content:space-between;margin-bottom:4px;color:var(--muted)}
+  .bar-track{height:7px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;transition:width .12s}
+
+  .hud-br{position:absolute;bottom:16px;right:16px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto;max-width:420px}
+  .mini-btn{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:6px 11px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .mini-btn:hover{border-color:var(--amber);color:var(--amber)}
+
+  /* Crosshair & Interaction prompt */
+  .crosshair{position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);border:1.5px solid rgba(255,255,255,.55);border-radius:50%;transition:all .12s}
+  .crosshair.focus{width:24px;height:24px;border-color:#fde047;box-shadow:0 0 18px rgba(253,224,71,.7)}
+  #promptBox{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:rgba(7,12,22,.9);border:1px solid var(--amber);color:#fff2bd;border-radius:10px;padding:7px 15px;font-size:13.5px;font-weight:700;display:none;white-space:nowrap}
+
+  /* Boss Bar */
+  #bossBar{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:min(460px,76vw);background:rgba(16,6,12,.92);border:1.5px solid var(--crimson);border-radius:12px;padding:8px 14px;display:none;text-align:center}
+  #bossBar strong{display:block;font-size:14px;color:#fda4af;margin-bottom:5px}
+  #bossWaveWarn{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:rgba(159,18,57,.92);color:#fff;padding:7px 16px;border-radius:999px;font-size:13.5px;font-weight:800;display:none}
+
+  /* Subtitle / Dialogue Box */
+  #dialogueBox{position:absolute;bottom:106px;left:50%;transform:translateX(-50%);width:min(680px,90vw);background:rgba(6,10,18,.9);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 18px;display:none;text-align:center;backdrop-filter:blur(6px)}
+  #dlgSpeaker{font-size:12.5px;font-weight:800;margin-bottom:4px;letter-spacing:1px}
+  #dlgText{font-size:15px;line-height:1.6;color:#f5f8ff}
+
+  /* Damage / Danger vignette */
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:8;transition:box-shadow .18s}
+
+  /* Overlays (Journal / Document / Pause / Vault / Ending) */
+  .modal-bg{position:fixed;inset:0;z-index:50;background:rgba(3,6,12,.86);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(6px)}
+  .modal-bg.open{display:flex}
+  .modal{max-width:740px;width:100%;max-height:88vh;background:#0a111f;border:1.5px solid var(--line);border-radius:18px;padding:22px 24px;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.75)}
+  .modal h2{margin:0 0 10px;color:#fde68a;font-size:21px}
+  .modal p{color:#c9d8ec;font-size:14px;line-height:1.75;white-space:pre-line}
+  .doc-paper{background:#f5eedc;color:#231b12;border-radius:12px;padding:22px 24px;font-family:"SimSun","Songti SC",serif}
+  .doc-paper h3{margin:0 0 6px;font-size:20px;color:#1b130b}
+  .doc-paper .sub{font-size:12px;color:#6b5c49;margin-bottom:14px;border-bottom:1px solid #d4c5a9;padding-bottom:8px}
+  .doc-paper .body{font-size:14.5px;line-height:1.85;white-space:pre-line}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
+  .item-card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12.5px}
+  .item-card b{display:block;color:var(--cyan);margin-bottom:3px}
+  .item-card.got{border-color:rgba(245,185,66,.5);background:rgba(245,185,66,.08)}
+  .item-card.got b{color:#fde68a}
+
+  /* Touch / On-screen helper pad */
+  #touchPad{position:fixed;bottom:108px;left:16px;right:16px;display:none;justify-content:space-between;pointer-events:none;z-index:15}
+  #touchPad.on{display:flex}
+  .pad-col{display:grid;grid-template-columns:repeat(3,46px);gap:5px;pointer-events:auto}
+  .tbtn{height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(10,18,32,.78);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+
+<canvas id="view"></canvas>
+<div id="vignette"></div>
+
+<!-- TITLE SCREEN -->
+<section id="titleScreen">
+  <div class="title-box">
+    <h1>潮 汐 之 约</h1>
+    <div class="title-en">THE TIDE'S PROMISE · 3D FIRST-PERSON SURVIVAL</div>
+    <p class="title-quote">“暴雨停歇之前，我在灯塔上替你留了一盏灯。”</p>
+    <p class="title-desc">
+      三年前那场暴雨海难后，恋人林汐下落不明。一封没有邮戳的来信将你带回漆黑浓雾笼罩的雾港孤岛。
+      在伸手不见五指的长夜里，你需要依靠手电筒强光聚焦、绯红信号照明弹与手摇应急发电，躲避并反击三种暗影猎手，收集旧诊所、玻璃花房与旧教堂的 3 枚灯塔核心，在北崖灯塔直面「深渊巨潮心魔」，迎来属于两人的破晓重逢（内含原版真人中文配音磁带与双结局）。
+    </p>
+    <div class="title-btns">
+      <button class="btn btn-main" id="btnStartNew">🔦 踏上雾港孤岛（完整探索）</button>
+      <button class="btn btn-boss" id="btnStartBoss">⚡ 面试官直通：北崖灯塔 Boss 战</button>
+      <button class="btn" id="btnOpenVault">📼 回忆随身听 · 画廊</button>
+    </div>
+    <div class="key-legend">
+      <b>操作指南</b>：<b>W/A/S/D</b> 移动 · <b>点击画面鼠标转向 或 ←/→ 转向</b> · <b>Shift</b> 冲刺 · <b>Space</b> 跳跃躲暗潮波 · <b>C</b> 蹲伏潜行 ·
+      <b>F</b> 开关手电 · <b>按住右键/R</b> 强光聚焦破敌 · <b>G</b> 投掷绯红照明弹 · <b>长按 V</b> 手摇充电 · <b>E</b> 交互拾取 · <b>Q</b> 召唤光蝶引路 · <b>Tab</b> 地图手记
+    </div>
+  </div>
+</section>
+
+<!-- IN-GAME HUD -->
+<div id="hud">
+  <div class="hud-tl">
+    <div class="zone-card">
+      <strong id="hudZone">迷雾码头</strong>
+      <small id="hudZoneSub">三年前，我们就是从这里踏上雾港岛的</small>
+    </div>
+    <div class="obj-card" id="hudObjective">目标：沿光束拾取码头长椅上的磁带，并寻找 3 枚灯塔核心 (0/3)</div>
+  </div>
+
+  <div id="bossBar">
+    <strong id="bossTitle">深渊巨潮心魔 · 剩余弱点晶核：3/3</strong>
+    <div class="bar-track"><div id="bossFill" class="bar-fill" style="width:100%;background:linear-gradient(90deg,#f43f5e,#fb7185)"></div></div>
+  </div>
+  <div id="bossWaveWarn">⚠️ 暗潮冲击波来袭！按 [Space] 跳起躲避！</div>
+
+  <div class="hud-tr">
+    <div class="radar-box"><canvas id="miniMap" width="112" height="112"></canvas></div>
+  </div>
+
+  <div class="crosshair" id="crosshair"></div>
+  <div id="promptBox">[E] 拾取</div>
+
+  <div id="dialogueBox">
+    <div id="dlgSpeaker">林汐</div>
+    <div id="dlgText"></div>
+  </div>
+
+  <div class="hud-bl">
+    <div class="bar-row">
+      <div class="bar-lbl"><span>❤️ 生命 / 理智</span><b id="lblHp">100%</b></div>
+      <div class="bar-track"><div id="fillHp" class="bar-fill" style="width:100%;background:#34d399"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lbl"><span>🔦 手电电量 (<span id="lblLightState">开</span>)</span><b id="lblBat">100%</b></div>
+      <div class="bar-track"><div id="fillBat" class="bar-fill" style="width:100%;background:#fbbf24"></div></div>
+    </div>
+    <div class="bar-row" style="display:flex;justify-content:space-between;align-items:center">
+      <span>🧨 照明弹 [G]：<b id="lblFlare" style="color:#fb7185">4</b></span>
+      <span>🔑 核心 <b id="lblCores" style="color:#fde68a">0/3</b> · 💎 信物 <b id="lblKeeps" style="color:#67e8f9">0/5</b></span>
+    </div>
+  </div>
+
+  <div class="hud-br">
+    <button class="mini-btn" id="btnButterfly">🦋 光蝶引路(Q)</button>
+    <button class="mini-btn" id="btnJournal">🗺️ 手记地图(Tab)</button>
+    <button class="mini-btn" id="btnTouchToggle">🕹️ 触屏键</button>
+    <button class="mini-btn" id="btnWarpMenu">⚡ 快捷传送/设置</button>
+  </div>
+</div>
+
+<!-- ON-SCREEN TOUCH/CLICK PAD -->
+<div id="touchPad">
+  <div class="pad-col">
+    <div></div><button class="tbtn" data-key="KeyW">▲</button><div></div>
+    <button class="tbtn" data-key="ArrowLeft">↺</button><button class="tbtn" data-key="KeyS">▼</button><button class="tbtn" data-key="ArrowRight">↻</button>
+  </div>
+  <div class="pad-col" style="grid-template-columns:repeat(3,64px)">
+    <button class="tbtn" id="tInteract">E 交互</button>
+    <button class="tbtn" id="tFocus" data-key="KeyR">☀ 聚焦</button>
+    <button class="tbtn" id="tJump" data-key="Space">⬆ 跳跃</button>
+    <button class="tbtn" id="tFlash">F 手电</button>
+    <button class="tbtn" id="tFlare">G 照明</button>
+    <button class="tbtn" id="tCrank" data-key="KeyV">⚡ 摇电</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modalBg" class="modal-bg">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const AUDIO_BASE = './游戏资源/assets/audio/';
+  const IMG_BASE = './宣传图与实机截图/';
+
+  // =========================================================================
+  // Exact StoryData.lua Zones, Collectibles, Lore Docs & Dual Endings
+  // =========================================================================
+  // 48x48 Grid Map (1 tile = 2.5m; player starts at pier (24, 43) facing North (-Y))
+  // Wall types: 0=open, 1=cliff/rock, 2=wood pier/fence, 3=clinic brick, 4=glass conservatory, 5=chapel gothic stone, 6=lighthouse stone
+  const MAP_W = 48, MAP_H = 48;
+  const map = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(0));
+  function fillRect(x0, y0, x1, y1, v) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && x < MAP_W && y >= 0 && y < MAP_H) map[y][x] = v;
+  }
+  function boxRoom(x0, y0, x1, y1, wall, doors) {
+    for (let x = x0; x <= x1; x++) { map[y0][x] = wall; map[y1][x] = wall; }
+    for (let y = y0; y <= y1; y++) { map[y][x0] = wall; map[y][x1] = wall; }
+    doors.forEach(([dx, dy]) => { map[dy][dx] = 0; });
+  }
+  // Island outer rocky border
+  boxRoom(0, 0, MAP_W - 1, MAP_H - 1, 1, []);
+  // Pier dock rails (South)
+  fillRect(19, 39, 20, 46, 2); fillRect(28, 39, 29, 46, 2);
+  // Central Plaza fountain pillar
+  fillRect(23, 30, 25, 32, 2);
+  // West: 海湾旧诊所 (x: 4..15, y: 24..34)
+  boxRoom(4, 24, 15, 34, 3, [[15, 29], [15, 30], [10, 24]]);
+  fillRect(9, 28, 9, 33, 3); map[31][9] = 0; // inner clinic partition
+  // East: 山坡玻璃花房 (x: 33..43, y: 24..34)
+  boxRoom(33, 24, 43, 34, 4, [[33, 29], [33, 30], [38, 24]]);
+  // Northwest: 潮声旧教堂 (x: 6..18, y: 10..19)
+  boxRoom(6, 10, 18, 19, 5, [[12, 19], [13, 19], [18, 14]]);
+  // Northeast: 悬崖观海亭 (x: 31..42, y: 10..18)
+  boxRoom(31, 10, 42, 18, 1, [[31, 14], [31, 15], [36, 18], [37, 18]]);
+  // North: 雾港灯塔平台壁垒 (x: 19..29, y: 3..8)
+  boxRoom(19, 3, 29, 8, 6, [[22, 8], [23, 8], [24, 8], [25, 8], [26, 8]]);
+
+  const ZONES = [
+    { id: 'pier',         name: '迷雾码头',   sub: '三年前，我们就是从这里踏上雾港岛的', x: 24, y: 42, r: 7, safe: true },
+    { id: 'square',       name: '潮声广场',   sub: '海风灌过老街，连路灯都像在等谁归来', x: 24, y: 31, r: 8, safe: false },
+    { id: 'clinic',       name: '海湾旧诊所', sub: '潮湿的消毒水气味，混着雨水渗进墙缝', x: 10, y: 29, r: 7, safe: false },
+    { id: 'conservatory', name: '山坡玻璃花房', sub: '只有这里的蓝绣球，还在替你守着微光', x: 38, y: 29, r: 7, safe: true },
+    { id: 'chapel',       name: '潮声旧教堂', sub: '钟楼停摆在凌晨三点十七分——海难发生的那一刻', x: 12, y: 14, r: 7, safe: false },
+    { id: 'cliffwalk',    name: '悬崖观海亭', sub: '悬崖之外只有漆黑海涛，与永不熄灭的约定', x: 36, y: 14, r: 7, safe: false },
+    { id: 'lighthouse',   name: '雾港灯塔',   sub: '塔顶那盏灯，一直在替生死相隔的人引路', x: 24, y: 6, r: 7, safe: true },
+  ];
+
+  const SAFE_LAMPS = [
+    { x: 21.8, y: 41.2, name: '迷雾码头雾灯' },
+    { x: 21.8, y: 34.5, name: '潮声广场煤油灯' },
+    { x: 16.5, y: 29.5, name: '旧诊所门廊灯' },
+    { x: 38.0, y: 29.0, name: '玻璃花房暖光' },
+    { x: 19.5, y: 19.5, name: '旧教堂路口灯' },
+    { x: 21.0, y: 9.8,  name: '灯塔门前石灯' },
+  ];
+
+  const COLLECTIBLES = [
+    // 5 Tapes (with real .ogg Chinese voice acting!)
+    { id: 'tape_1', kind: 'tape', name: '录音带 #1《寄给三年后的你》', x: 26.2, y: 41.2, zone: '迷雾码头', color: '#f5b942',
+      voice: 'voice/linxi_tape1_1_482e1c9c3a362edb.ogg',
+      lines: [
+        ['林汐（磁带）', 'linxi', '“喂……能听见吗？陈屿，如果这卷磁带还在码头长椅上，说明你真的回来了。”'],
+        ['林汐（磁带）', 'linxi', '“去旧诊所、玻璃花房和潮声教堂找齐灯塔的三件核心……我想再和你一起，看一次天亮。”'],
+        ['陈屿', 'chenyu', '“……是林汐的声音。我必须登上北边山崖的雾港灯塔。”']
+      ] },
+    { id: 'tape_2', kind: 'tape', name: '录音带 #2《凌晨三点的抢救单》', x: 12.2, y: 27.0, zone: '海湾旧诊所', color: '#93c5fd',
+      voice: 'voice/linxi_tape2_1_482e1c9c3a362edb.ogg',
+      lines: [
+        ['林汐（磁带）', 'linxi', '“如果你读到了病历单，求你别再责怪自己。是我把最后一个救生圈塞进你怀里的。”'],
+        ['陈屿', 'chenyu', '“原来我忘记的不是逃跑，而是她在冰冷海水里，对我说的最后一句‘活下去’。”']
+      ] },
+    { id: 'tape_3', kind: 'tape', name: '录音带 #3《蓝绣球的花期》', x: 40.5, y: 27.5, zone: '山坡玻璃花房', color: '#67e8f9',
+      voice: 'voice/linxi_tape3_1_482e1c9c3a362edb.ogg',
+      lines: [
+        ['林汐（磁带）', 'linxi', '“你还记得吗？我们第一次躲雨就在这座花房。我把最安心的一点光留在这里了，黑影碰不到你。”']
+      ] },
+    { id: 'tape_4', kind: 'tape', name: '录音带 #4《如果钟声再响起》', x: 14.5, y: 15.5, zone: '潮声旧教堂', color: '#fb923c',
+      voice: 'voice/linxi_tape4_1_482e1c9c3a362edb.ogg',
+      lines: [
+        ['林汐（磁带）', 'linxi', '“陈屿，外面的黑影不是这座岛的鬼魂……那是你三年来藏在心底的自责与噩梦。”']
+      ] },
+    { id: 'tape_5', kind: 'tape', name: '录音带 #5《下一次涨潮前》', x: 38.5, y: 13.0, zone: '悬崖观海亭', color: '#fde047',
+      voice: 'voice/linxi_tape5_1_482e1c9c3a362edb.ogg',
+      lines: [
+        ['林汐（磁带）', 'linxi', '“听见海浪底下那道很轻的‘滴……滴……’声了吗？如果我们的回忆足够重，这一次不再是我一个人送你上岸。”'],
+        ['陈屿', 'chenyu', '“病房？！她没有死，而是一直在深度昏迷里……我要找齐全部 5 件信物把她带回来！”']
+      ] },
+
+    // 3 Lighthouse Cores
+    { id: 'part_valve', kind: 'part', name: '灯塔核心 [1/3] · 柴油启动阀', x: 6.5, y: 26.5, zone: '海湾旧诊所', color: '#fbbf24',
+      lines: [['系统', 'system', '获得灯塔核心【柴油启动阀】—— 阀门手柄上系着一根熟悉的海蓝色发带。']] },
+    { id: 'part_coil', kind: 'part', name: '灯塔核心 [2/3] · 频段共振线圈', x: 38.2, y: 31.8, zone: '山坡玻璃花房', color: '#38bdf8',
+      lines: [['系统', 'system', '获得灯塔核心【频段共振线圈】—— 蓝绣球环抱的线圈微微震动，回应着北方灯塔。']] },
+    { id: 'part_prism', kind: 'part', name: '灯塔核心 [3/3] · 铜制菲涅尔棱镜', x: 9.0, y: 12.2, zone: '潮声旧教堂', color: '#fde047',
+      triggerAmbush: true,
+      lines: [
+        ['系统', 'horror', '获得灯塔核心【铜制菲涅尔棱镜】—— 钟声骤响，黑潮暗影正在逼近教堂！'],
+        ['陈屿', 'horror', '“快用强光聚焦（右键/R）或照明弹（G）突围，直奔北方雾港灯塔！”']
+      ] },
+
+    // 5 Hidden Romance Keepsakes (unlock True Ending B)
+    { id: 'k_ticket', kind: 'keepsake', name: '回忆信物 [1/5] · 未寄出的返程船票', x: 21.5, y: 31.2, zone: '潮声广场', color: '#f9a8d4',
+      lines: [['回忆片段', 'linxi', '“老板，要两张靠窗的连号票 07A 和 07B！陈屿晕船，得让他看着海平线才行。”']] },
+    { id: 'k_hairpin', kind: 'keepsake', name: '回忆信物 [2/5] · 刻字银发卡', x: 6.5, y: 32.5, zone: '海湾旧诊所', color: '#bae6fd',
+      lines: [['回忆片段', 'linxi', '“内侧刻着‘屿 & 汐’……不管风再大我也戴着它，这样就不会走散了。”']] },
+    { id: 'k_postcard', kind: 'keepsake', name: '回忆信物 [3/5] · 手绘灯塔明信片', x: 35.5, y: 26.5, zone: '山坡玻璃花房', color: '#7dd3fc',
+      lines: [['回忆片段', 'linxi', '“你看，我把我们俩画进灯塔日出里了。雾太大看不清路时，就照着画里的方向找我。”']] },
+    { id: 'k_musicbox', kind: 'keepsake', name: '回忆信物 [4/5] · 贝壳八音盒', x: 15.8, y: 12.2, zone: '潮声旧教堂', color: '#fef08a',
+      lines: [['回忆片段', 'linxi', '“睡不着的时候就听它吧。浪拍打海岸的节奏，和我的心跳是一样的。”']] },
+    { id: 'k_ringbox', kind: 'keepsake', name: '回忆信物 [5/5] · 未送出的海蓝戒盒', x: 34.5, y: 12.2, zone: '悬崖观海亭', color: '#60a5fa',
+      voice: 'voice/linxi_ringbox_1_482e1c9c3a362edb.ogg',
+      lines: [
+        ['陈屿', 'chenyu', '“原来我那天口袋里一直揣着求婚戒指……”'],
+        ['林汐（轻笑回响）', 'linxi', '“笨蛋，我早就偷偷看见过盒子啦。我的答案，一直都是‘我愿意’。”']
+      ] },
+
+    // 3 Paper Lore Documents
+    { id: 'doc_news', kind: 'doc', name: '《雾港日报》旧剪报', x: 27.5, y: 33.0, zone: '潮声广场', color: '#e2e8f0',
+      docTitle: '《雾港日报》旧剪报 · 台风夜渡轮倾覆记', docSub: '2023 年 10 月 15 日 · 潮声广场公告桌',
+      docBody: '昨夜凌晨三时十七分，受突发性浓雾与狂浪叠加影响，雾港北崖灯塔供电故障熄灭，导致返航渡轮触礁倾覆。\n\n获救青年陈屿因严重创伤性记忆阻断忘记了医院探视经历，只记得自己在灯塔熄灭的海雾里失去了恋人。\n\n那座百年菲涅尔灯塔至今仍缺少启动阀、共振线圈与光学棱镜三枚核心部件。' },
+    { id: 'doc_med', kind: 'doc', name: '雾港卫生所 · 急诊抢救病历单', x: 12.5, y: 32.0, zone: '海湾旧诊所', color: '#e2e8f0',
+      docTitle: '雾港卫生所 · 急诊抢救病历单', docSub: '档案编号：FH-2023-1014 · 03:17',
+      docBody: '患者姓名：林汐（女，24岁）\n接诊记录：海警打捞两名落水乘客，林汐系在救生环上，心跳微弱但脉搏经除颤后恢复。\n\n【主治批注】患者林汐因长时间低温失温陷入深度昏迷，已于凌晨 05:10 紧急转运至市一院 ICU。其随身听内仍保留一卷未寄出的磁带，脑电波呈现与海浪相似的节律……' },
+    { id: 'doc_log', kind: 'doc', name: '守塔人最后值班日志', x: 21.5, y: 6.2, zone: '雾港灯塔', color: '#e2e8f0',
+      docTitle: '雾港灯塔 · 守塔人最后值班日志', docSub: '第 104 页 · 灯塔底厅工作台',
+      docBody: '灯塔熄灭之后，整座雾港陷入了伸手不见五指的长夜。奇怪的是，在暴风雨最深处，总能听见微弱的八音盒声，还有医院监护仪那样规律的轻响。\n\n请务必找齐三枚灯塔核心并装入灯塔控制台：当光束劈开黑夜、击破深渊心魔的那一刻，观海露台上的她终于能看见你回来的路。' },
+  ];
+
+  // =========================================================================
+  // Audio Manager (Real BGM + Real .ogg Voices + Procedural Horror SFX)
+  // =========================================================================
+  const bgmNight = new Audio(AUDIO_BASE + 'Fog_Harbor_Rainy_Night_20261201131818.mp3');
+  bgmNight.loop = true; bgmNight.volume = 0.42;
+  const bgmDawn = new Audio(AUDIO_BASE + 'The_Tides_Promise_Dawn_20261201131931.mp3');
+  bgmDawn.loop = true; bgmDawn.volume = 0.48;
+  let currentVoice = null;
+  let ac = null;
+  function getAC() {
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); }
+    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
+  }
+  function synthSfx(kind) {
+    const a = getAC(); if (!a) return;
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    if (kind === 'click') { o.type = 'square'; o.frequency.setValueAtTime(620, t); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.06); }
+    else if (kind === 'crank') { o.type = 'sawtooth'; o.frequency.setValueAtTime(160, t); o.frequency.linearRampToValueAtTime(240, t + 0.09); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.11); }
+    else if (kind === 'flare') { o.type = 'triangle'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(220, t + 0.35); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.36); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.38); }
+    else if (kind === 'banish') { o.type = 'sine'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(1040, t + 0.28); g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.32); }
+    else if (kind === 'hurt') { o.type = 'sawtooth'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.25); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.28); }
+    else if (kind === 'shock') { o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(36, t + 0.45); g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.46); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.48); }
+  }
+  function playVoice(rel) {
+    if (!rel) return;
+    try {
+      if (currentVoice) { currentVoice.pause(); currentVoice = null; }
+      currentVoice = new Audio(AUDIO_BASE + rel);
+      currentVoice.volume = 0.92;
+      currentVoice.play().catch(() => {});
+    } catch {}
+  }
+
+  // =========================================================================
+  // Dialogue Queue
+  // =========================================================================
+  let dlgQueue = [], dlgTimer = 0;
+  function queueLines(lines, voicePath) {
+    if (voicePath) playVoice(voicePath);
+    dlgQueue.push(...lines);
+    if (dlgTimer <= 0) advanceDialogue();
+  }
+  function advanceDialogue() {
+    const box = document.getElementById('dialogueBox');
+    if (!dlgQueue.length) { box.style.display = 'none'; dlgTimer = 0; return; }
+    const [spk, tone, txt] = dlgQueue.shift();
+    const spEl = document.getElementById('dlgSpeaker');
+    spEl.textContent = spk;
+    spEl.style.color = tone === 'linxi' ? '#67e8f9' : (tone === 'horror' ? '#fb7185' : (tone === 'system' ? '#fde047' : '#e2eeff'));
+    document.getElementById('dlgText').textContent = txt;
+    box.style.display = 'block';
+    dlgTimer = 4.6;
+  }
+
+  // =========================================================================
+  // Game State
+  // =========================================================================
+  const canvas = document.getElementById('view');
+  const ctx = canvas.getContext('2d');
+  const miniCanvas = document.getElementById('miniMap');
+  const mctx = miniCanvas.getContext('2d');
+  let W = window.innerWidth, H = window.innerHeight;
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W; canvas.height = H;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const keys = {};
+  let mouseFocus = false;
+  let running = false, paused = false, dawnMode = false;
+  let comfortMode = false; // anti-motion-sickness steady camera
+
+  const P = {
+    x: 24.5, y: 44.0, angle: -Math.PI / 2,
+    hp: 100, battery: 100, flares: 4,
+    lightOn: true, focusing: false, crouching: false,
+    jumpZ: 0, jumpVz: 0, bob: 0, hurtFlash: 0, crankTick: 0
+  };
+  let collected = new Set();
+  let flares = []; // {x,y,life}
+  let butterfly = null; // {x,y,tx,ty,life}
+  let enemies = [];
+  let boss = null; // {x,y,cores:3,coreHp:100,waveR:0,waveActive:false,waveCd:4,phase:1,defeated:false}
+  let lightning = 0;
+
+  function spawnDefaultEnemies() {
+    enemies = [
+      { id: 'e1', kind: 'stalker', name: '追猎潮影', x: 24.5, y: 24.0, hp: 100, stunned: 0, speed: 2.35, color: '#a855f7' },
+      { id: 'e2', kind: 'stalker', name: '追猎潮影', x: 11.5, y: 29.0, hp: 100, stunned: 0, speed: 2.25, color: '#a855f7' },
+      { id: 'e3', kind: 'puppet',  name: '凝视木偶', x: 13.0, y: 15.0, hp: 120, stunned: 0, speed: 3.10, color: '#cbd5e1', tpCd: 2.5 },
+      { id: 'e4', kind: 'spider',  name: '伏击影蛛', x: 35.0, y: 15.5, hp: 90,  stunned: 0, speed: 2.60, color: '#f43f5e', leaping: 0, leapCd: 3.0 },
+    ];
+  }
+
+  function startGame(jumpToBoss = false) {
+    document.getElementById('titleScreen').style.display = 'none';
+    document.getElementById('hud').classList.add('on');
+    closeModal();
+    running = true; paused = false; dawnMode = false;
+    P.x = 24.5; P.y = 44.0; P.angle = -Math.PI / 2;
+    P.hp = 100; P.battery = 100; P.flares = 4; P.lightOn = true; P.jumpZ = 0; P.jumpVz = 0;
+    collected = new Set(); flares = []; butterfly = null; boss = null;
+    spawnDefaultEnemies();
+    bgmDawn.pause(); bgmDawn.currentTime = 0;
+    bgmNight.currentTime = 0; bgmNight.play().catch(() => {});
+
+    if (jumpToBoss) {
+      // Give all 3 cores + 5 keepsakes optional? Give 3 cores + 5 keepsakes so interviewer can experience Boss + True Ending!
+      ['part_valve', 'part_coil', 'part_prism', 'k_ticket', 'k_hairpin', 'k_postcard', 'k_musicbox', 'k_ringbox', 'tape_1', 'tape_5'].forEach(id => collected.add(id));
+      P.x = 24.5; P.y = 11.5; P.angle = -Math.PI / 2;
+      enemies = [];
+      startLighthouseBoss();
+    } else {
+      queueLines([
+        ['陈屿', 'chenyu', '“三年了……昨晚我又收到一封没有邮戳的信，只落款了一个‘汐’字。”'],
+        ['陈屿', 'chenyu', '“整座雾港伸手不见五指，按 [F] 开关手电，按住 [右键/R] 强光聚焦驱敌。先去前方码头长椅看看磁带吧。”']
+      ]);
+    }
+    updateHud();
+  }
+
+  function startLighthouseBoss() {
+    boss = { x: 24.5, y: 5.5, cores: 3, coreHp: 100, waveR: 0, waveActive: false, waveCd: 3.6, phase: 1, defeated: false, ang: 0 };
+    document.getElementById('bossBar').style.display = 'block';
+    queueLines([
+      ['系统', 'horror', '三枚灯塔核心归位！7.5 米高「深渊巨潮心魔」从黑海升起！'],
+      ['陈屿', 'chenyu', '“对准心魔按住 [右键/R] 强光聚焦击碎 3 枚弱点晶核！暗潮冲击波袭来时按 [Space] 跳起躲避！”']
+    ], 'voice/linxi_lighthouse_lit_1_482e1c9c3a362edb.ogg');
+    updateHud();
+  }
+
+  function triggerDawnEnding() {
+    dawnMode = true; boss.defeated = true;
+    document.getElementById('bossBar').style.display = 'none';
+    document.getElementById('bossWaveWarn').style.display = 'none';
+    bgmNight.pause();
+    bgmDawn.currentTime = 0; bgmDawn.play().catch(() => {});
+    playVoice('voice/linxi_reunion_1_1_482e1c9c3a362edb.ogg');
+
+    const keepCount = COLLECTIBLES.filter(c => c.kind === 'keepsake' && collected.has(c.id)).length;
+    const isTrue = keepCount >= 5;
+    setTimeout(() => {
+      paused = true;
+      if (document.pointerLockElement) document.exitPointerLock();
+      const m = document.getElementById('modalContent');
+      m.innerHTML = `
+        <div style="text-align:center">
+          <div style="color:#67e8f9;font-size:13px;letter-spacing:2px;margin-bottom:6px">${isTrue ? '隐藏真结局 · 奇迹重逢（已集齐 5/5 回忆信物）' : '结局 A · 温柔告别'}</div>
+          <h2 style="font-size:28px;margin-bottom:10px">${isTrue ? '《跨越潮汐的重逢》' : '《潮汐尽头的晨光》'}</h2>
+          <img src="${IMG_BASE}screenshot_3_postcard.png" alt="灯塔破晓明信片" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin-bottom:14px">
+        </div>
+        <p>${isTrue
+          ? '“不——我不松手！船票、银发卡、明信片、八音盒，还有这枚没送出的戒指……我全都带回来了！”\n\n五件信物在破晓的灯塔光柱中亮起温润微光，漫天海雾轰然消散。\n“滴——滴——滴——”滨海医院重症监护室的清晨，沉睡了一千零九十五天的女孩，睫毛忽然轻轻颤动。\n\n“早安，陈屿。今天的日出……真好看啊。”'
+          : '“你看，海平线变成金红色了。三年前我们没能一起看到的灯塔日出，今天终于补上了。”\n\n朝阳跃出海面的那一刻，漫天暴雨化作细碎的金光。醒来时窗外雨过天晴，你的掌心紧握着那张水彩明信片：\n“天亮了，以后不必再怕海雾。—— 永远爱你的 汐”\n\n（集齐岛上全部 5 件隐藏回忆信物，可解锁隐藏真结局《跨越潮汐的重逢》）'
+        }</p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+          <button class="btn btn-main" onclick="location.reload()">↻ 返回标题页</button>
+          <button class="btn" id="btnReplayVoice2">🔊 聆听林汐破晓重逢语音</button>
+        </div>`;
+      document.getElementById('modalBg').classList.add('open');
+      document.getElementById('btnReplayVoice2').onclick = () => playVoice('voice/linxi_reunion_2_1_482e1c9c3a362edb.ogg');
+    }, 1800);
+  }
+
+  // =========================================================================
+  // Interaction, Journal, Vault, Warp
+  // =========================================================================
+  function nearbyInteractable() {
+    // Check Lighthouse Console if all 3 cores collected & boss not started
+    const cores = COLLECTIBLES.filter(c => c.kind === 'part' && collected.has(c.id)).length;
+    if (cores >= 3 && !boss && Math.hypot(24.5 - P.x, 5.8 - P.y) < 3.4) {
+      return { isConsole: true, name: '启动雾港灯塔主发电机（触发 Boss 决战）' };
+    }
+    let best = null, bestD = 2.6;
+    for (const c of COLLECTIBLES) {
+      if (collected.has(c.id) && c.kind !== 'doc') continue;
+      const dist = Math.hypot(c.x - P.x, c.y - P.y);
+      if (dist < bestD) { bestD = dist; best = c; }
+    }
+    return best;
+  }
+
+  function doInteract() {
+    if (paused) return;
+    const item = nearbyInteractable();
+    if (!item) return;
+    if (item.isConsole) { startLighthouseBoss(); return; }
+    collected.add(item.id);
+    synthSfx('banish');
+    if (item.kind === 'doc') {
+      paused = true;
+      if (document.pointerLockElement) document.exitPointerLock();
+      document.getElementById('modalContent').innerHTML = `
+        <div class="doc-paper">
+          <h3>${item.docTitle}</h3>
+          <div class="sub">${item.docSub}</div>
+          <div class="body">${item.docBody}</div>
+        </div>
+        <div style="text-align:right;margin-top:14px"><button class="btn btn-main" id="btnDocClose">收起档案（继续探索）</button></div>`;
+      document.getElementById('modalBg').classList.add('open');
+      document.getElementById('btnDocClose').onclick = closeModal;
+    } else {
+      if (item.lines) queueLines(item.lines, item.voice);
+      if (item.triggerAmbush) {
+        enemies.push({ id: 'ambush1', kind: 'stalker', name: '黑潮伏兵', x: 13.0, y: 18.0, hp: 90, stunned: 0, speed: 2.55, color: '#e11d48' });
+        lightning = 0.85;
+      }
+    }
+    updateHud();
+  }
+
+  function openJournal() {
+    paused = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    const parts = COLLECTIBLES.filter(c => c.kind === 'part');
+    const tapes = COLLECTIBLES.filter(c => c.kind === 'tape');
+    const keeps = COLLECTIBLES.filter(c => c.kind === 'keepsake');
+    const mkCards = arr => arr.map(c => {
+      const got = collected.has(c.id);
+      return `<div class="item-card${got ? ' got' : ''}"><b>${got ? '✓ ' : '🔒 '}${c.name}</b><span>区域：${c.zone}${got && c.voice ? ' · <a href="#" style="color:#67e8f9" onclick="event.preventDefault();window.__playVoice(\'' + c.voice + '\')">▶ 重播语音</a>' : ''}</span></div>`;
+    }).join('');
+    document.getElementById('modalContent').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>📖 潮汐手记与收集进度</h2>
+        <button class="btn" id="btnCloseM">关闭 (Esc)</button>
+      </div>
+      <h3 style="color:#fde68a;margin:10px 0 6px;font-size:15px">灯塔核心（集齐 3 件前往北方雾港灯塔）</h3>
+      <div class="grid2">${mkCards(parts)}</div>
+      <h3 style="color:#67e8f9;margin:12px 0 6px;font-size:15px">林汐录音磁带（含中文配音）</h3>
+      <div class="grid2">${mkCards(tapes)}</div>
+      <h3 style="color:#f9a8d4;margin:12px 0 6px;font-size:15px">隐藏恋爱回忆信物（集齐 5 件解锁真结局）</h3>
+      <div class="grid2">${mkCards(keeps)}</div>`;
+    document.getElementById('modalBg').classList.add('open');
+    document.getElementById('btnCloseM').onclick = closeModal;
+  }
+  window.__playVoice = playVoice;
+
+  function openVault() {
+    const tapes = COLLECTIBLES.filter(c => c.kind === 'tape');
+    document.getElementById('modalContent').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>📼 回忆随身听 · 破晓画廊</h2>
+        <button class="btn" id="btnCloseM">关闭</button>
+      </div>
+      <img src="${IMG_BASE}screenshot_3_postcard.png" alt="明信片" style="width:100%;border-radius:12px;border:1px solid var(--line);margin:10px 0">
+      <div class="grid2">
+        ${tapes.map(t => `<div class="item-card got"><b>${t.name}</b><audio controls preload="none" src="${AUDIO_BASE + t.voice}" style="width:100%;height:34px;margin-top:6px"></audio></div>`).join('')}
+        <div class="item-card got"><b>✨ 灯塔重燃 · 破晓重逢语音</b><audio controls preload="none" src="${AUDIO_BASE}voice/linxi_reunion_1_1_482e1c9c3a362edb.ogg" style="width:100%;height:34px;margin-top:6px"></audio></div>
+      </div>`;
+    document.getElementById('modalBg').classList.add('open');
+    document.getElementById('btnCloseM').onclick = closeModal;
+  }
+
+  function openWarpMenu() {
+    paused = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    const warps = [
+      ['迷雾码头（起点）', 24.5, 43.0],
+      ['海湾旧诊所（核心1）', 13.5, 29.5],
+      ['山坡玻璃花房（安全屋/核心2）', 35.5, 29.5],
+      ['潮声旧教堂（核心3）', 12.5, 17.5],
+      ['悬崖观海亭（信物5）', 34.0, 14.5],
+      ['北崖雾港灯塔', 24.5, 10.5],
+    ];
+    document.getElementById('modalContent').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>⚡ 面试官快捷传送与舒适度设置</h2>
+        <button class="btn" id="btnCloseM">返回游戏</button>
+      </div>
+      <p style="margin:6px 0 12px;color:var(--muted)">为方便面试评审快速体验全岛 7 大区域与灯塔 Boss 战，可一键传送或开启防 3D 眩晕稳像模式：</p>
+      <div class="grid2">
+        ${warps.map(([n, wx, wy]) => `<button class="btn" onclick="window.__warp(${wx},${wy})">📍 ${n}</button>`).join('')}
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn-boss" id="btnDirectBoss">🔥 直接开启灯塔 Boss 战（自动补齐 3 核心 + 5 信物）</button>
+        <button class="btn" id="btnComfort">🛡️ 防 3D 眩晕稳像：${comfortMode ? '已开' : '关'}</button>
+        <button class="btn" onclick="location.reload()">🏠 返回标题页</button>
+      </div>`;
+    document.getElementById('modalBg').classList.add('open');
+    document.getElementById('btnCloseM').onclick = closeModal;
+    document.getElementById('btnDirectBoss').onclick = () => {
+      ['part_valve','part_coil','part_prism','k_ticket','k_hairpin','k_postcard','k_musicbox','k_ringbox'].forEach(id => collected.add(id));
+      P.x = 24.5; P.y = 11.5; P.angle = -Math.PI / 2; enemies = [];
+      closeModal(); startLighthouseBoss();
+    };
+    document.getElementById('btnComfort').onclick = () => { comfortMode = !comfortMode; openWarpMenu(); };
+  }
+  window.__warp = (wx, wy) => { P.x = wx; P.y = wy; P.hp = 100; closeModal(); updateHud(); };
+
+  function closeModal() {
+    document.getElementById('modalBg').classList.remove('open');
+    paused = false;
+  }
+
+  function summonButterfly() {
+    const nextCore = COLLECTIBLES.find(c => c.kind === 'part' && !collected.has(c.id));
+    const target = nextCore ? { x: nextCore.x, y: nextCore.y, name: nextCore.zone } : { x: 24.5, y: 6.0, name: '雾港灯塔' };
+    butterfly = { x: P.x + Math.cos(P.angle) * 1.5, y: P.y + Math.sin(P.angle) * 1.5, tx: target.x, ty: target.y, life: 7.0 };
+    synthSfx('banish');
+    queueLines([['回忆光蝶', 'linxi', `微弱的蓝光蝴蝶振翅飞向了【${target.name}】方向……`]]);
+  }
+
+  function throwFlare() {
+    if (P.flares <= 0) return;
+    P.flares--;
+    let fx = P.x + Math.cos(P.angle) * 2.8, fy = P.y + Math.sin(P.angle) * 2.8;
+    if (isWall(fx, fy)) { fx = P.x + Math.cos(P.angle) * 1.0; fy = P.y + Math.sin(P.angle) * 1.0; }
+    flares.push({ x: fx, y: fy, life: 15.0 });
+    synthSfx('flare');
+    updateHud();
+  }
+
+  // =========================================================================
+  // Simulation & Collision
+  // =========================================================================
+  function isWall(x, y) {
+    const mx = Math.floor(x), my = Math.floor(y);
+    if (mx < 0 || mx >= MAP_W || my < 0 || my >= MAP_H) return true;
+    return map[my][mx] > 0;
+  }
+  function isInSafeZone(x, y) {
+    for (const l of SAFE_LAMPS) if (Math.hypot(l.x - x, l.y - y) < 3.6) return true;
+    for (const f of flares) if (Math.hypot(f.x - x, f.y - y) < 4.5) return true;
+    return false;
+  }
+
+  function updateHud() {
+    let curZone = ZONES[1];
+    for (const z of ZONES) if (Math.hypot(z.x - P.x, z.y - P.y) <= z.r) { curZone = z; break; }
+    document.getElementById('hudZone').textContent = curZone.name + (curZone.safe ? '（安全区）' : '');
+    document.getElementById('hudZoneSub').textContent = curZone.sub;
+
+    const cores = COLLECTIBLES.filter(c => c.kind === 'part' && collected.has(c.id)).length;
+    const keeps = COLLECTIBLES.filter(c => c.kind === 'keepsake' && collected.has(c.id)).length;
+    document.getElementById('lblHp').textContent = Math.round(P.hp) + '%';
+    document.getElementById('fillHp').style.width = Math.max(0, P.hp) + '%';
+    document.getElementById('lblBat').textContent = Math.round(P.battery) + '%';
+    document.getElementById('fillBat').style.width = Math.max(0, P.battery) + '%';
+    document.getElementById('lblLightState').textContent = P.focusing ? '强光聚焦' : (P.lightOn ? '开' : '关');
+    document.getElementById('lblFlare').textContent = P.flares;
+    document.getElementById('lblCores').textContent = `${cores}/3`;
+    document.getElementById('lblKeeps').textContent = `${keeps}/5`;
+
+    const obj = document.getElementById('hudObjective');
+    if (boss && !boss.defeated) obj.textContent = `决战：用强光聚焦 (右键/R) 击碎心魔弱点晶核，按 Space 跳过暗潮波！`;
+    else if (cores < 3) obj.textContent = `目标：寻找旧诊所 / 玻璃花房 / 旧教堂的灯塔核心 (${cores}/3)，按 Q 可召唤光蝶引路`;
+    else obj.textContent = `目标：已集齐全部 3 枚灯塔核心！前往正北「雾港灯塔」启动主发电机！`;
+  }
+
+  function updateSim(dt) {
+    if (!running || paused) return;
+    if (dlgTimer > 0) { dlgTimer -= dt; if (dlgTimer <= 0) advanceDialogue(); }
+    if (lightning > 0) lightning = Math.max(0, lightning - dt * 1.4);
+    else if (!dawnMode && Math.random() < dt * 0.04) lightning = 0.55;
+    if (P.hurtFlash > 0) P.hurtFlash = Math.max(0, P.hurtFlash - dt * 2.2);
+
+    // Turning with keyboard
+    const turn = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0);
+    P.angle += turn * 2.2 * dt;
+
+    // Movement
+    P.crouching = Boolean(keys['KeyC']);
+    const sprint = Boolean(keys['ShiftLeft'] || keys['ShiftRight']) && !P.crouching;
+    const spd = P.crouching ? 2.1 : (sprint ? 5.6 : 3.7);
+    const fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+    const strafe = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+    let vx = (Math.cos(P.angle) * fwd - Math.sin(P.angle) * strafe) * spd;
+    let vy = (Math.sin(P.angle) * fwd + Math.cos(P.angle) * strafe) * spd;
+    const mag = Math.hypot(vx, vy);
+    if (mag > spd) { vx = vx / mag * spd; vy = vy / mag * spd; }
+    const nx = P.x + vx * dt, ny = P.y + vy * dt;
+    if (!isWall(nx + Math.sign(vx) * 0.28, P.y)) P.x = nx;
+    if (!isWall(P.x, ny + Math.sign(vy) * 0.28)) P.y = ny;
+    if (mag > 0.2 && !comfortMode) P.bob += dt * (sprint ? 12 : 8);
+
+    // Jump physics (for Boss shockwaves!)
+    if (P.jumpZ > 0 || P.jumpVz !== 0) {
+      P.jumpZ += P.jumpVz * dt;
+      P.jumpVz -= 26 * dt;
+      if (P.jumpZ <= 0) { P.jumpZ = 0; P.jumpVz = 0; }
+    }
+
+    // Battery, Focus Beam & Hand Crank
+    const cranking = Boolean(keys['KeyV']);
+    P.focusing = (mouseFocus || Boolean(keys['KeyR'])) && P.lightOn && P.battery > 1 && !cranking;
+    if (cranking) {
+      P.battery = Math.min(100, P.battery + 28 * dt);
+      P.crankTick += dt;
+      if (P.crankTick > 0.25) { P.crankTick = 0; synthSfx('crank'); }
+    } else if (P.focusing) {
+      P.battery = Math.max(0, P.battery - 13 * dt);
+      if (P.battery <= 0) P.lightOn = false;
+    } else if (P.lightOn) {
+      P.battery = Math.max(0, P.battery - 1.1 * dt);
+    }
+
+    // Safe zone slow regen
+    if (isInSafeZone(P.x, P.y) && P.hp < 100) P.hp = Math.min(100, P.hp + 9 * dt);
+
+    // Update flares & butterfly
+    flares = flares.filter(f => (f.life -= dt) > 0);
+    if (butterfly) {
+      butterfly.life -= dt;
+      const dx = butterfly.tx - butterfly.x, dy = butterfly.ty - butterfly.y;
+      const dlen = Math.hypot(dx, dy);
+      if (dlen > 0.5) { butterfly.x += (dx / dlen) * 4.5 * dt; butterfly.y += (dy / dlen) * 4.5 * dt; }
+      if (butterfly.life <= 0) butterfly = null;
+    }
+
+    // Update 3 Distinct Shadow Hunters
+    let maxDanger = 0;
+    const playerSafe = isInSafeZone(P.x, P.y) || (P.crouching && !P.lightOn && !cranking);
+    enemies.forEach(e => {
+      if (e.stunned > 0) { e.stunned -= dt; return; }
+      const dx = P.x - e.x, dy = P.y - e.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 14) maxDanger = Math.max(maxDanger, 1 - dist / 14);
+
+      const angToEnemy = Math.atan2(e.y - P.y, e.x - P.x);
+      let diff = angToEnemy - P.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      const inGaze = Math.abs(diff) < 0.36 && dist < 13;
+      const hitByFocus = P.focusing && Math.abs(diff) < 0.22 && dist < 11.5;
+
+      if (hitByFocus) {
+        const dmg = (e.kind === 'spider' && e.leaping > 0) ? 260 : 58; // Aerial burst instant kill on spider!
+        e.hp -= dmg * dt;
+        if (e.hp <= 0) {
+          e.stunned = 18; e.hp = 100; synthSfx('banish');
+          queueLines([['系统', 'system', e.kind === 'spider' && e.leaping > 0 ? '⚡ 空中强光爆杀「伏击影蛛」！' : `☀️ 强光聚焦已放逐【${e.name}】！`]]);
+          return;
+        }
+      }
+
+      if (e.kind === 'puppet' && inGaze && P.lightOn) return; // Puppet freezes when looked at!
+
+      const detectRange = cranking ? 18 : (P.lightOn ? 12.5 : 6.0);
+      if (dist < detectRange && !playerSafe) {
+        let spdM = e.speed;
+        if (e.kind === 'spider') {
+          e.leapCd -= dt;
+          if (e.leapCd <= 0 && dist < 7) { e.leaping = 0.7; e.leapCd = 4.0; }
+          if (e.leaping > 0) { e.leaping -= dt; spdM = 5.4; }
+        }
+        const ex = e.x + (dx / dist) * spdM * dt;
+        const ey = e.y + (dy / dist) * spdM * dt;
+        if (!isWall(ex, e.y)) e.x = ex;
+        if (!isWall(e.x, ey)) e.y = ey;
+      }
+
+      if (dist < 0.95 && !playerSafe) {
+        P.hp -= 28 * dt; P.hurtFlash = 0.85;
+        if (Math.random() < dt * 3) synthSfx('hurt');
+      }
+    });
+
+    // Update Lighthouse 3-Phase Boss
+    if (boss && !boss.defeated) {
+      boss.ang += dt * (1.2 + (3 - boss.cores) * 0.5);
+      boss.waveCd -= dt;
+      if (boss.waveCd <= 0 && !boss.waveActive) {
+        boss.waveActive = true; boss.waveR = 0.8; boss.waveCd = 4.6 - (3 - boss.cores) * 0.6;
+        synthSfx('shock');
+        document.getElementById('bossWaveWarn').style.display = 'block';
+      }
+      if (boss.waveActive) {
+        boss.waveR += 6.8 * dt;
+        const pDist = Math.hypot(P.x - boss.x, P.y - boss.y);
+        if (Math.abs(pDist - boss.waveR) < 0.55 && P.jumpZ < 0.35) {
+          P.hp -= 24; P.hurtFlash = 1; boss.waveActive = false;
+          synthSfx('hurt');
+          document.getElementById('bossWaveWarn').style.display = 'none';
+        }
+        if (boss.waveR > 15) { boss.waveActive = false; document.getElementById('bossWaveWarn').style.display = 'none'; }
+      }
+      // Focus beam burns weak crystal cores!
+      const dx = boss.x - P.x, dy = boss.y - P.y, dist = Math.hypot(dx, dy);
+      let diff = Math.atan2(dy, dx) - P.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (P.focusing && Math.abs(diff) < 0.28 && dist < 13) {
+        boss.coreHp -= 42 * dt;
+        if (boss.coreHp <= 0) {
+          boss.cores--; synthSfx('banish'); lightning = 0.9;
+          if (boss.cores <= 0) {
+            triggerDawnEnding();
+          } else {
+            boss.coreHp = 100;
+            P.battery = Math.min(100, P.battery + 35);
+            queueLines([['系统', 'system', `💥 击碎一枚暗潮弱点晶核！剩余晶核：${boss.cores}/3（电量已补充）`]]);
+          }
+        }
+      }
+      document.getElementById('bossTitle').textContent = `深渊巨潮心魔 · 剩余弱点晶核：${boss.cores}/3`;
+      document.getElementById('bossFill').style.width = ((boss.cores - 1 + boss.coreHp / 100) / 3 * 100) + '%';
+    }
+
+    // Respawn at nearest safe lamp if HP <= 0
+    if (P.hp <= 0) {
+      let near = SAFE_LAMPS[0], best = 999;
+      for (const l of SAFE_LAMPS) { const dd = Math.hypot(l.x - P.x, l.y - P.y); if (dd < best) { best = dd; near = l; } }
+      P.x = near.x; P.y = near.y; P.hp = 100; P.battery = Math.max(P.battery, 60);
+      queueLines([['林汐（呼唤）', 'linxi', `“陈屿！快醒醒……我在【${near.name}】下护住你了，深呼吸，不要被海雾吞没。”`]]);
+    }
+
+    // Vignette & interaction prompt
+    const vig = document.getElementById('vignette');
+    if (P.hurtFlash > 0.05) vig.style.boxShadow = `inset 0 0 110px rgba(244,63,94,${P.hurtFlash * 0.78})`;
+    else if (maxDanger > 0.15) vig.style.boxShadow = `inset 0 0 90px rgba(180,20,60,${maxDanger * 0.45})`;
+    else vig.style.boxShadow = 'inset 0 0 70px rgba(0,0,0,0.55)';
+
+    const nearItem = nearbyInteractable();
+    const pBox = document.getElementById('promptBox');
+    if (nearItem) { pBox.textContent = `[E] ${nearItem.name}`; pBox.style.display = 'block'; }
+    else pBox.style.display = 'none';
+
+    document.getElementById('crosshair').classList.toggle('focus', P.focusing);
+    updateHud();
+  }
+
+  // =========================================================================
+  // First-Person 3D Raycaster + Depth-Buffered Sprites & Dynamic Lighting
+  // =========================================================================
+  const WALL_COLORS = {
+    1: [54, 66, 84],    // Rocky cliff
+    2: [110, 82, 54],   // Pier wood
+    3: [120, 134, 148], // Clinic tiles
+    4: [56, 152, 178],  // Glass conservatory
+    5: [92, 82, 106],   // Gothic chapel stone
+    6: [132, 128, 120], // Lighthouse stone
+  };
+
+  function calcLight(wx, wy, dist, screenNorm) {
+    let lum = dawnMode ? 0.88 : (0.04 + lightning * 0.52);
+    if (!dawnMode && P.lightOn && P.battery > 0) {
+      const coneW = P.focusing ? 0.34 : 0.62;
+      const reach = P.focusing ? 16.5 : 12.0;
+      const radial = Math.max(0, 1 - Math.abs(screenNorm) / coneW);
+      const att = Math.max(0, 1 - dist / reach);
+      lum += radial * radial * att * (P.focusing ? 1.35 : 0.92);
+    }
+    // Warm safe lamps
+    for (const l of SAFE_LAMPS) {
+      const ld = Math.hypot(wx - l.x, wy - l.y);
+      if (ld < 5.5) lum += (1 - ld / 5.5) * 0.65;
+    }
+    // Crimson flares (returns red boost too)
+    let red = 0;
+    for (const f of flares) {
+      const fd = Math.hypot(wx - f.x, wy - f.y);
+      if (fd < 6.5) { const b = (1 - fd / 6.5); lum += b * 0.7; red += b * 0.85; }
+    }
+    return [Math.min(1.2, lum), Math.min(1, red)];
+  }
+
+  function render3D(now) {
+    const horizon = Math.floor(H * 0.5 + (P.crouching ? -42 : 0) + P.jumpZ * 120 + Math.sin(P.bob) * (comfortMode ? 0 : 7));
+
+    // Sky & Ground
+    const skyG = ctx.createLinearGradient(0, 0, 0, Math.max(10, horizon));
+    if (dawnMode) {
+      skyG.addColorStop(0, '#1e3a5f'); skyG.addColorStop(0.55, '#c26946'); skyG.addColorStop(1, '#fcd34d');
+    } else {
+      const lv = Math.round(lightning * 90);
+      skyG.addColorStop(0, `rgb(${4+lv},${7+lv},${16+lv})`);
+      skyG.addColorStop(1, `rgb(${10+lv},${18+lv},${32+lv})`);
+    }
+    ctx.fillStyle = skyG; ctx.fillRect(0, 0, W, Math.max(0, horizon));
+
+    const flrG = ctx.createLinearGradient(0, Math.max(0, horizon), 0, H);
+    flrG.addColorStop(0, dawnMode ? '#334155' : '#03060c');
+    flrG.addColorStop(1, dawnMode ? '#1e293b' : (P.lightOn ? '#111b28' : '#05080f'));
+    ctx.fillStyle = flrG; ctx.fillRect(0, Math.max(0, horizon), W, H - Math.max(0, horizon));
+
+    // Raycast columns (resolution step = 3px for crisp silky 60fps!)
+    const FOV = Math.PI / 3;
+    const STEP = 3;
+    const cols = Math.ceil(W / STEP);
+    const zBuf = new Float32Array(cols);
+
+    for (let i = 0; i < cols; i++) {
+      const camX = (i / cols) * 2 - 1;
+      const rayAng = P.angle + camX * (FOV * 0.5);
+      const rdx = Math.cos(rayAng), rdy = Math.sin(rayAng);
+      let mx = Math.floor(P.x), my = Math.floor(P.y);
+      const ddx = Math.abs(1 / (rdx || 1e-6)), ddy = Math.abs(1 / (rdy || 1e-6));
+      let sx, sy, sdx, sdy;
+      if (rdx < 0) { sx = -1; sdx = (P.x - mx) * ddx; } else { sx = 1; sdx = (mx + 1 - P.x) * ddx; }
+      if (rdy < 0) { sy = -1; sdy = (P.y - my) * ddy; } else { sy = 1; sdy = (my + 1 - P.y) * ddy; }
+
+      let hit = 0, side = 0, steps = 0;
+      while (!hit && steps < 44) {
+        if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; }
+        else { sdy += ddy; my += sy; side = 1; }
+        if (mx < 0 || mx >= MAP_W || my < 0 || my >= MAP_H) { hit = 1; break; }
+        if (map[my][mx] > 0) hit = map[my][mx];
+        steps++;
+      }
+      const rawDist = side === 0 ? (sdx - ddx) : (sdy - ddy);
+      const perpDist = Math.max(0.15, rawDist * Math.cos(rayAng - P.angle));
+      zBuf[i] = perpDist;
+
+      const wallH = Math.floor((H * 0.92) / perpDist);
+      const yTop = horizon - Math.floor(wallH * 0.5);
+      const wx = P.x + rdx * rawDist, wy = P.y + rdy * rawDist;
+      const wallU = side === 0 ? (wy - Math.floor(wy)) : (wx - Math.floor(wx));
+
+      const base = WALL_COLORS[hit] || [70, 80, 95];
+      const [lum, red] = calcLight(wx, wy, perpDist, camX);
+      const shade = (side === 1 ? 0.78 : 1.0) * (Math.abs(wallU - 0.5) > 0.46 ? 0.72 : 1.0);
+      const r = Math.min(255, Math.round(base[0] * shade * lum + red * 165));
+      const g = Math.min(255, Math.round(base[1] * shade * lum + red * 24));
+      const b = Math.min(255, Math.round(base[2] * shade * lum + (hit === 4 ? 38 : 0)));
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(i * STEP, yTop, STEP + 1, wallH);
+    }
+
+    // Collect depth-sorted 3D billboard sprites (lamps, flares, collectibles, butterfly, enemies, boss)
+    const sprites = [];
+    SAFE_LAMPS.forEach(l => sprites.push({ x: l.x, y: l.y, kind: 'lamp' }));
+    flares.forEach(f => sprites.push({ x: f.x, y: f.y, kind: 'flare' }));
+    if (butterfly) sprites.push({ x: butterfly.x, y: butterfly.y, kind: 'butterfly' });
+    COLLECTIBLES.forEach(c => {
+      if (!collected.has(c.id)) sprites.push({ x: c.x, y: c.y, kind: 'item', color: c.color, ic: c.kind === 'part' ? '🔑' : (c.kind === 'tape' ? '📼' : (c.kind === 'keepsake' ? '💎' : '📄')) });
+    });
+    enemies.forEach(e => {
+      if (e.stunned <= 0) sprites.push({ x: e.x, y: e.y, kind: 'enemy', e });
+    });
+    if (boss && !boss.defeated) sprites.push({ x: boss.x, y: boss.y, kind: 'boss', boss });
+
+    sprites.forEach(s => { s.dist = Math.hypot(s.x - P.x, s.y - P.y); });
+    sprites.sort((a, b) => b.dist - a.dist);
+
+    sprites.forEach(s => {
+      if (s.dist < 0.35 || s.dist > 26) return;
+      let relAng = Math.atan2(s.y - P.y, s.x - P.x) - P.angle;
+      while (relAng > Math.PI) relAng -= Math.PI * 2;
+      while (relAng < -Math.PI) relAng += Math.PI * 2;
+      if (Math.abs(relAng) > FOV * 0.72) return;
+
+      const sx = Math.floor((0.5 + relAng / FOV) * W);
+      const colIdx = Math.max(0, Math.min(cols - 1, Math.floor(sx / STEP)));
+      if (s.dist > zBuf[colIdx] + 0.25) return; // Occluded behind 3D wall!
+
+      const scale = (H * 0.78) / s.dist;
+      const [lum] = calcLight(s.x, s.y, s.dist, relAng / (FOV * 0.5));
+
+      if (s.kind === 'lamp') {
+        const g = ctx.createRadialGradient(sx, horizon - scale * 0.24, 2, sx, horizon - scale * 0.24, scale * 0.52);
+        g.addColorStop(0, 'rgba(255,228,140,0.92)'); g.addColorStop(0.35, 'rgba(255,195,85,0.35)'); g.addColorStop(1, 'rgba(255,180,60,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, horizon - scale * 0.24, scale * 0.52, 0, Math.PI * 2); ctx.fill();
+        const pw = Math.max(2, scale * 0.032);
+        ctx.fillStyle = '#3b485e'; ctx.fillRect(sx - pw * 0.5, horizon - scale * 0.22, pw, scale * 0.72);
+        ctx.fillStyle = '#fde68a'; ctx.fillRect(sx - pw * 1.4, horizon - scale * 0.28, pw * 2.8, pw * 2.4);
+      } else if (s.kind === 'flare') {
+        const g = ctx.createRadialGradient(sx, horizon + scale * 0.34, 2, sx, horizon + scale * 0.34, scale * 0.8);
+        g.addColorStop(0, 'rgba(255,90,110,0.98)'); g.addColorStop(1, 'rgba(244,63,94,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, horizon + scale * 0.34, scale * 0.8, 0, Math.PI * 2); ctx.fill();
+      } else if (s.kind === 'butterfly') {
+        const fy = horizon - scale * 0.1 + Math.sin(now * 0.015) * 14;
+        const g = ctx.createRadialGradient(sx, fy, 2, sx, fy, 30);
+        g.addColorStop(0, 'rgba(103,232,249,0.95)'); g.addColorStop(1, 'rgba(103,232,249,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, fy, 30, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🦋', sx, fy + 8);
+      } else if (s.kind === 'item') {
+        const iy = horizon + scale * 0.22 + Math.sin(now * 0.005 + s.x) * 6;
+        const g = ctx.createRadialGradient(sx, iy, 2, sx, iy, Math.max(18, scale * 0.34));
+        g.addColorStop(0, s.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, iy, Math.max(18, scale * 0.34), 0, Math.PI * 2); ctx.fill();
+        ctx.font = `${Math.max(14, Math.min(44, Math.round(scale * 0.34)))}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.fillText(s.ic, sx, iy + 8);
+      } else if (s.kind === 'enemy') {
+        if (lum < 0.08 && s.dist > 5) return;
+        const eh = scale * 0.95, ew = eh * 0.52;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, 0.28 + lum * 0.85);
+        ctx.fillStyle = s.e.kind === 'puppet' ? '#2c3548' : '#090714';
+        ctx.beginPath(); ctx.ellipse(sx, horizon + eh * 0.05, ew * 0.42, eh * 0.46, 0, 0, Math.PI * 2); ctx.fill();
+        // Glowing eyes
+        ctx.fillStyle = s.e.kind === 'spider' ? '#ff2a55' : (s.e.kind === 'puppet' ? '#e2e8f0' : '#c084fc');
+        const eyeY = horizon - eh * 0.16, eyeS = Math.max(2.5, ew * 0.09);
+        ctx.beginPath(); ctx.arc(sx - ew * 0.16, eyeY, eyeS, 0, Math.PI * 2); ctx.arc(sx + ew * 0.16, eyeY, eyeS, 0, Math.PI * 2); ctx.fill();
+        // HP bar if being burned
+        if (s.e.hp < 99) {
+          ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(sx - 28, horizon - eh * 0.52, 56, 6);
+          ctx.fillStyle = '#fde047'; ctx.fillRect(sx - 28, horizon - eh * 0.52, 56 * (s.e.hp / 100), 6);
+        }
+        ctx.restore();
+      } else if (s.kind === 'boss') {
+        const bh = scale * 1.85, bw = bh * 0.72;
+        ctx.save();
+        // Abyssal crimson-indigo storm aura
+        const bg = ctx.createRadialGradient(sx, horizon - bh * 0.08, 12, sx, horizon - bh * 0.08, bw * 0.95);
+        bg.addColorStop(0, 'rgba(190,18,60,0.72)'); bg.addColorStop(0.5, 'rgba(76,29,149,0.42)'); bg.addColorStop(1, 'rgba(10,5,18,0)');
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(sx, horizon - bh * 0.08, bw * 0.95, 0, Math.PI * 2); ctx.fill();
+        // Writhing dark-tide tendrils
+        ctx.strokeStyle = 'rgba(30,12,48,0.92)'; ctx.lineWidth = Math.max(4, bw * 0.06); ctx.lineCap = 'round';
+        for (let t = -2; t <= 2; t++) {
+          const sway = Math.sin(now * 0.004 + t * 1.4) * bw * 0.12;
+          ctx.beginPath();
+          ctx.moveTo(sx + t * bw * 0.14, horizon + bh * 0.12);
+          ctx.quadraticCurveTo(sx + t * bw * 0.28 + sway, horizon + bh * 0.28, sx + t * bw * 0.36 - sway, horizon + bh * 0.44);
+          ctx.stroke();
+        }
+        // Towering hooded abyssal body
+        ctx.fillStyle = '#090414'; ctx.strokeStyle = 'rgba(244,63,94,0.45)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(sx, horizon - bh * 0.04, bw * 0.34, bh * 0.44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Abyssal glowing crimson eyes
+        const eyeY = horizon - bh * 0.22, eyeW = Math.max(6, bw * 0.075), eyeH = Math.max(3, bh * 0.024);
+        ctx.fillStyle = '#ff2a55'; ctx.shadowColor = '#fb7185'; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.ellipse(sx - bw * 0.11, eyeY, eyeW, eyeH, 0.22, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(sx + bw * 0.11, eyeY, eyeW, eyeH, -0.22, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        // Orbiting weak-point crystal cores with glowing aim rings!
+        for (let k = 0; k < s.boss.cores; k++) {
+          const ca = s.boss.ang + (k * Math.PI * 2) / s.boss.cores;
+          const cx = sx + Math.cos(ca) * bw * 0.48, cy = horizon - bh * 0.12 + Math.sin(ca) * bh * 0.20;
+          const cr = Math.max(9, bw * 0.075);
+          ctx.strokeStyle = 'rgba(253,224,71,0.85)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, cy, cr * 1.55, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.shadowColor = '#fb7185'; ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - cr * 1.25); ctx.lineTo(cx + cr, cy);
+          ctx.lineTo(cx, cy + cr * 1.25); ctx.lineTo(cx - cr, cy);
+          ctx.closePath(); ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+      }
+    });
+
+    // Boss expanding dark-tide shockwave visual overlay
+    if (boss && boss.waveActive) {
+      const pDist = Math.hypot(P.x - boss.x, P.y - boss.y);
+      const prox = Math.max(0, 1 - Math.abs(pDist - boss.waveR) / 5.5);
+      if (prox > 0.05) {
+        ctx.fillStyle = `rgba(190,18,60,${prox * 0.45})`;
+        ctx.fillRect(0, H - 50 - prox * 90, W, 90 + prox * 90);
+      }
+    }
+
+    // Rain streaks
+    if (!dawnMode) {
+      ctx.strokeStyle = 'rgba(170,210,255,0.18)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i < 65; i++) {
+        const rx = ((i * 97 + now * 0.18) % W);
+        const ry = ((i * 173 + now * 0.95) % H);
+        ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 18);
+      }
+      ctx.stroke();
+    }
+
+    // Volumetric Flashlight Screen Glow
+    if (!dawnMode && P.lightOn && P.battery > 0) {
+      const rad = P.focusing ? H * 0.34 : H * 0.56;
+      const g = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, rad);
+      g.addColorStop(0, P.focusing ? 'rgba(255,248,195,0.20)' : 'rgba(255,244,210,0.09)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+
+    renderMiniMap();
+  }
+
+  function renderMiniMap() {
+    mctx.clearRect(0, 0, 112, 112);
+    const sc = 112 / MAP_W;
+    for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+      if (map[y][x] > 0) {
+        mctx.fillStyle = map[y][x] === 4 ? '#38bdf8' : (map[y][x] === 6 ? '#fde047' : '#334155');
+        mctx.fillRect(x * sc, y * sc, sc + 0.5, sc + 0.5);
+      }
+    }
+    COLLECTIBLES.forEach(c => {
+      if (collected.has(c.id)) return;
+      mctx.fillStyle = c.kind === 'part' ? '#fde047' : (c.kind === 'keepsake' ? '#f9a8d4' : '#67e8f9');
+      mctx.fillRect(c.x * sc - 1.5, c.y * sc - 1.5, 3, 3);
+    });
+    enemies.forEach(e => {
+      if (e.stunned <= 0 && Math.hypot(e.x - P.x, e.y - P.y) < 16) {
+        mctx.fillStyle = '#f43f5e';
+        mctx.beginPath(); mctx.arc(e.x * sc, e.y * sc, 2.5, 0, Math.PI * 2); mctx.fill();
+      }
+    });
+    // Player arrow
+    mctx.fillStyle = '#34d399';
+    mctx.beginPath(); mctx.arc(P.x * sc, P.y * sc, 3, 0, Math.PI * 2); mctx.fill();
+    mctx.strokeStyle = '#34d399'; mctx.lineWidth = 1.5;
+    mctx.beginPath(); mctx.moveTo(P.x * sc, P.y * sc); mctx.lineTo((P.x + Math.cos(P.angle) * 4) * sc, (P.y + Math.sin(P.angle) * 4) * sc); mctx.stroke();
+  }
+
+  // Main Loop
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    if (running) { updateSim(dt); render3D(now); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // Inputs
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (!running) return;
+    if (e.code === 'Tab') { e.preventDefault(); paused ? closeModal() : openJournal(); return; }
+    if (e.code === 'Escape') { paused ? closeModal() : openWarpMenu(); return; }
+    if (paused) return;
+    if (e.code === 'KeyF') { P.lightOn = !P.lightOn; synthSfx('click'); }
+    if (e.code === 'KeyE') doInteract();
+    if (e.code === 'KeyG') throwFlare();
+    if (e.code === 'KeyQ') summonButterfly();
+    if (e.code === 'Space' && P.jumpZ === 0) { e.preventDefault(); P.jumpVz = 9.2; }
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  canvas.addEventListener('click', () => {
+    if (running && !paused && canvas.requestPointerLock) canvas.requestPointerLock();
+  });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  window.addEventListener('mousedown', e => { if (e.button === 2 && running && !paused) mouseFocus = true; });
+  window.addEventListener('mouseup', e => { if (e.button === 2) mouseFocus = false; });
+  window.addEventListener('mousemove', e => {
+    if (document.pointerLockElement === canvas && running && !paused) {
+      P.angle += e.movementX * 0.0028;
+    }
+  });
+
+  // Buttons & Touch Pad
+  document.getElementById('btnStartNew').onclick = () => startGame(false);
+  document.getElementById('btnStartBoss').onclick = () => startGame(true);
+  document.getElementById('btnOpenVault').onclick = openVault;
+  document.getElementById('btnButterfly').onclick = summonButterfly;
+  document.getElementById('btnJournal').onclick = openJournal;
+  document.getElementById('btnWarpMenu').onclick = openWarpMenu;
+  document.getElementById('btnTouchToggle').onclick = () => document.getElementById('touchPad').classList.toggle('on');
+
+  document.querySelectorAll('#touchPad [data-key]').forEach(btn => {
+    const k = btn.dataset.key;
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; if (k === 'Space' && P.jumpZ === 0) P.jumpVz = 9.2; });
+    btn.addEventListener('pointerup', () => { keys[k] = false; });
+    btn.addEventListener('pointerleave', () => { keys[k] = false; });
+  });
+  document.getElementById('tInteract').onclick = doInteract;
+  document.getElementById('tFlash').onclick = () => { P.lightOn = !P.lightOn; synthSfx('click'); };
+  document.getElementById('tFlare').onclick = throwFlare;
+})();
+</script>
+</body>
+</html>

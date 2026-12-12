@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《奶龙消消乐》TapTap 三消小游戏 — 美术、音效与源码展示</title>
+<style>
+  :root{--bg:#0b1018;--card:#131b29;--card2:#182336;--line:#25344d;--accent:#f59e0b;--teal:#2dd4bf;--blue:#60a5fa;--text:#eef3fa;--muted:#94a3b8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 72px}
+  .hero{background:linear-gradient(135deg,#131f33,#182438);border:1px solid var(--line);border-radius:18px;padding:28px 30px;margin-bottom:26px}
+  .hero h1{margin:0 0 8px;font-size:26px}
+  .hero p{margin:0;color:var(--muted);max-width:780px;font-size:14.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(45,212,191,.13);color:var(--teal);border:1px solid rgba(45,212,191,.28)}
+  .badge.warm{background:rgba(245,158,11,.14);color:#fcd34d;border-color:rgba(245,158,11,.3)}
+  .badge.blue{background:rgba(96,165,250,.14);color:#93c5fd;border-color:rgba(96,165,250,.3)}
+  h2{font-size:18px;margin:30px 0 14px;border-left:3px solid var(--accent);padding-left:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin:0 0 8px;font-size:15.5px;color:#fde68a}
+  .card p,.card li{font-size:13.5px;color:var(--muted)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;transition:transform .18s}
+  figure:hover{transform:translateY(-2px);border-color:var(--blue)}
+  figure img{width:100%;display:block;object-fit:cover}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  .audio-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .audio-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .audio-item strong{display:block;font-size:13.5px;margin-bottom:8px;color:var(--text)}
+  audio{width:100%;height:36px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;background:var(--accent);color:#111;font-weight:700;font-size:14px;cursor:pointer;border:none}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);font-weight:600}
+  .note{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:12px;padding:14px 16px;font-size:13.5px;color:#fde68a;margin-top:16px}
+  dialog{background:#070b11;border:1px solid var(--line);border-radius:14px;padding:12px;max-width:95vw;max-height:95vh}
+  dialog::backdrop{background:rgba(0,0,0,.85)}
+  dialog img{max-width:90vw;max-height:86vh;display:block;border-radius:8px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.tile img{width:86px;height:86px;object-fit:contain;display:block;margin:0 auto 8px}
+.tile span{font-size:12.5px;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+      <img src="./游戏美术与音频/assets/image/game_icon.png" alt="奶龙消消乐图标" style="width:88px;height:88px;border-radius:18px;border:1px solid var(--line)">
+      <div>
+        <h1>《奶龙消消乐》TapTap 小游戏</h1>
+        <p>基于 TapTap Maker (Lua) 开发的经典三消小游戏（已完成 TapTap 开发者小游戏接入配置），包含自定义奶龙角色棋子美术、关卡配置、智能提示算法、云端扩展与自动化验证接口。</p>
+        <div class="badges">
+          <span class="badge warm">TapTap 小游戏接入（AppID: 1113236）</span>
+          <span class="badge">Lua 模块化三消引擎（220 KB）</span>
+          <span class="badge blue">完整自制棋子素材 + BGM/消除音效</span>
+        </div>
+        <div style="margin-top:14px">
+          <a class="btn" href="./点我直接游玩_奶龙消消乐.html" target="_blank">🦖 立即游玩《奶龙消消乐》网页版</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>一、自定义角色图标与三消棋子美术</h2>
+  <div class="tiles">
+    <div class="tile"><img src="./游戏美术与音频/assets/image/game_icon.png" alt="Icon"><span>游戏图标</span></div>
+    <div class="tile"><img src="./游戏美术与音频/assets/image/tiles/tile_belly.png" alt="Belly"><span>肚皮奶龙</span></div>
+    <div class="tile"><img src="./游戏美术与音频/assets/image/tiles/tile_boss.png" alt="Boss"><span>大佬奶龙</span></div>
+    <div class="tile"><img src="./游戏美术与音频/assets/image/tiles/tile_kungfu.png" alt="Kungfu"><span>功夫奶龙</span></div>
+    <div class="tile"><img src="./游戏美术与音频/assets/image/tiles/tile_kungfu_l.png" alt="Kungfu L"><span>左踢功夫奶龙</span></div>
+    <div class="tile"><img src="./游戏美术与音频/assets/image/tiles/tile_peace.png" alt="Peace"><span>比耶奶龙</span></div>
+    <div class="tile"><img src="./游戏美术与音频/assets/image/tiles/tile_stare.png" alt="Stare"><span>凝视奶龙</span></div>
+    <div class="tile"><img src="./游戏美术与音频/assets/image/tiles/tile_think.png" alt="Think"><span>思考奶龙</span></div>
+  </div>
+
+  <h2>二、游戏配乐与连击消除音效试听</h2>
+  <div class="audio-list">
+    <div class="audio-item"><strong>🎵 主背景音乐（nailong_bgm.mp3）</strong><audio controls preload="none" src="./游戏美术与音频/assets/audio/nailong_bgm.mp3"></audio></div>
+    <div class="audio-item"><strong>✨ 三消音效 · 连击 1/2/3</strong>
+      <audio controls preload="none" src="./游戏美术与音频/assets/audio/match_ding1.mp3"></audio>
+      <audio controls preload="none" src="./游戏美术与音频/assets/audio/match_ding3.mp3" style="margin-top:6px"></audio>
+    </div>
+    <div class="audio-item"><strong>🎉 欢呼与通关音效（match_woohoo / victory_laugh）</strong>
+      <audio controls preload="none" src="./游戏美术与音频/assets/audio/match_woohoo.mp3"></audio>
+      <audio controls preload="none" src="./游戏美术与音频/assets/audio/victory_laugh.mp3" style="margin-top:6px"></audio>
+    </div>
+  </div>
+
+  <h2>三、核心模块（<code>游戏源码/scripts/Game/</code>）</h2>
+  <div class="grid">
+    <div class="card"><h3>消除逻辑与智能提示</h3><p><code>Logic.lua</code>（42 KB）实现三消/四消/特效匹配、死局检测、自动洗牌与最优提示步计算。</p></div>
+    <div class="card"><h3>交互棋盘与动效</h3><p><code>BoardWidget.lua</code>（45 KB）与 <code>UIController.lua</code>（58 KB）负责拖拽交换动画、连击反馈与关卡地图 UI。</p></div>
+    <div class="card"><h3>关卡、存档与云服务</h3><p><code>Levels.lua</code>、<code>Save.lua</code>、<code>Cloud.lua</code> 与 <code>Audio.lua</code>，并暴露 <code>NailongGame</code> 全局自动化测试接口。</p></div>
+  </div>
+</div>
+
+<dialog id="lb" onclick="this.close()"></dialog>
+<script>function zoom(src){const d=document.getElementById('lb');d.innerHTML='<img src="'+src+'" alt="放大预览">';d.showModal();}</script>
+
+</body></html>
