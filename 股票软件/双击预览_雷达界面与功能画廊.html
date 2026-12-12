@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雷达 · A股短线题材与资金异动监控 — 跨平台界面与功能画廊</title>
+<style>
+  :root{--bg:#0b1018;--card:#131b29;--card2:#182336;--line:#25344d;--accent:#f59e0b;--teal:#2dd4bf;--blue:#60a5fa;--text:#eef3fa;--muted:#94a3b8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 72px}
+  .hero{background:linear-gradient(135deg,#131f33,#182438);border:1px solid var(--line);border-radius:18px;padding:28px 30px;margin-bottom:26px}
+  .hero h1{margin:0 0 8px;font-size:26px}
+  .hero p{margin:0;color:var(--muted);max-width:780px;font-size:14.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(45,212,191,.13);color:var(--teal);border:1px solid rgba(45,212,191,.28)}
+  .badge.warm{background:rgba(245,158,11,.14);color:#fcd34d;border-color:rgba(245,158,11,.3)}
+  .badge.blue{background:rgba(96,165,250,.14);color:#93c5fd;border-color:rgba(96,165,250,.3)}
+  h2{font-size:18px;margin:30px 0 14px;border-left:3px solid var(--accent);padding-left:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin:0 0 8px;font-size:15.5px;color:#fde68a}
+  .card p,.card li{font-size:13.5px;color:var(--muted)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;transition:transform .18s}
+  figure:hover{transform:translateY(-2px);border-color:var(--blue)}
+  figure img{width:100%;display:block;object-fit:cover}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  .audio-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .audio-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .audio-item strong{display:block;font-size:13.5px;margin-bottom:8px;color:var(--text)}
+  audio{width:100%;height:36px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;background:var(--accent);color:#111;font-weight:700;font-size:14px;cursor:pointer;border:none}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);font-weight:600}
+  .note{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:12px;padding:14px 16px;font-size:13.5px;color:#fde68a;margin-top:16px}
+  dialog{background:#070b11;border:1px solid var(--line);border-radius:14px;padding:12px;max-width:95vw;max-height:95vh}
+  dialog::backdrop{background:rgba(0,0,0,.85)}
+  dialog img{max-width:90vw;max-height:86vh;display:block;border-radius:8px}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <h1>雷达 · A股短线题材与资金异动监控</h1>
+    <p>Python 3.11 + FastAPI + pywebview 打造的本机量化短线辅助桌面软件。整合腾讯/新浪/同花顺多源实时行情与本地多级磁盘缓存，涵盖题材周期、涨停逻辑、多因子回测选股、个股 K 线与收盘复盘。</p>
+    <div class="badges">
+      <span class="badge">Windows 免安装便携版（已内置离线行情快照）</span>
+      <span class="badge warm">12 份量化回测与策略研究文档</span>
+      <span class="badge blue">Mac / 离线环境可直接浏览本画廊与架构图</span>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn" href="./软件架构图_浏览器打开.html" target="_blank">🧩 查看 100% 离线系统架构图</a>
+      <a class="btn sec" href="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/radar-portable-win64.zip">📦 下载/解压 Windows 便携版 (35 MB)</a>
+    </div>
+    <div class="note">💡 <b>Windows 实机运行方法</b>：解压 <code>便携版安装包/雷达-便携版.zip</code> 后双击 <code>Radar/雷达.exe</code> 即可免安装运行（已预置公开行情快照，周末或离线状态打开同样可见完整数据，无隐私信息）。</div>
+  </div>
+
+  <h2>一、软件界面实机截图（点击任意图片全屏放大）</h2>
+  <div class="gallery">
+    <figure onclick="zoom('./策略研究文档与界面截图/screenshots/exe.png')"><img src="./策略研究文档与界面截图/screenshots/exe.png" alt="主界面实机总览（WebView2 桌面端）"><figcaption>主界面实机总览（WebView2 桌面端）</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/themes.png')"><img src="./策略研究文档与界面截图/screenshots/themes.png" alt="题材热度与概念成分监控"><figcaption>题材热度与概念成分监控</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/cycle_map.png')"><img src="./策略研究文档与界面截图/screenshots/cycle_map.png" alt="市场大小周期与主线映射"><figcaption>市场大小周期与主线映射</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/six_phase.png')"><img src="./策略研究文档与界面截图/screenshots/six_phase.png" alt="六阶段情绪周期识别视图"><figcaption>六阶段情绪周期识别视图</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/leaders.png')"><img src="./策略研究文档与界面截图/screenshots/leaders.png" alt="连板梯队与空间龙头排行"><figcaption>连板梯队与空间龙头排行</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/limit.png')"><img src="./策略研究文档与界面截图/screenshots/limit.png" alt="涨停逻辑（封单额 / 首封时间 / 涨停原因）"><figcaption>涨停逻辑（封单额 / 首封时间 / 涨停原因）</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/strategy.png')"><img src="./策略研究文档与界面截图/screenshots/strategy.png" alt="多因子策略选股引擎（强势/潜力/回调/趋势）"><figcaption>多因子策略选股引擎（强势/潜力/回调/趋势）</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/picks7days.png')"><img src="./策略研究文档与界面截图/screenshots/picks7days.png" alt="近 10 日策略选股历史榜单回溯"><figcaption>近 10 日策略选股历史榜单回溯</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/pullback.png')"><img src="./策略研究文档与界面截图/screenshots/pullback.png" alt="涨停回调二波策略扫描"><figcaption>涨停回调二波策略扫描</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/app_kline_webview.png')"><img src="./策略研究文档与界面截图/screenshots/app_kline_webview.png" alt="个股抽屉与 800 根前复权日 K 线"><figcaption>个股抽屉与 800 根前复权日 K 线</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/review3.png')"><img src="./策略研究文档与界面截图/screenshots/review3.png" alt="每日收盘复盘与情绪发酵统计"><figcaption>每日收盘复盘与情绪发酵统计</figcaption></figure><figure onclick="zoom('./策略研究文档与界面截图/screenshots/trend.png')"><img src="./策略研究文档与界面截图/screenshots/trend.png" alt="趋势股与异动信号监控"><figcaption>趋势股与异动信号监控</figcaption></figure>
+  </div>
+</div>
+
+<dialog id="lb" onclick="this.close()"></dialog>
+<script>function zoom(src){const d=document.getElementById('lb');d.innerHTML='<img src="'+src+'" alt="放大预览">';d.showModal();}</script>
+
+</body></html>

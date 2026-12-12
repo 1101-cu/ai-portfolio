@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雷达 · A股短线题材与资金异动监控 · 离线系统架构图</title>
+<style>
+  :root{--bg:#090e16;--card:#111927;--line:#223149;--gold:#f5b942;--teal:#38d9a9;--blue:#4dabf7;--coral:#ff6b6b;--text:#e8eef7;--muted:#8b9eb7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.6}
+  header{padding:24px 32px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#0d1523,#111d30)}
+  h1{margin:0 0 6px;font-size:22px}
+  header p{margin:0;color:var(--muted);font-size:13px}
+  main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+  section{margin-bottom:32px}
+  h2{font-size:16px;border-left:3px solid var(--gold);padding-left:10px;margin:0 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;overflow-x:auto}
+  svg{width:100%;height:auto;display:block;min-width:860px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  code{color:var(--gold);background:rgba(245,185,66,.1);padding:2px 6px;border-radius:4px;font-size:12px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;margin-right:6px;background:rgba(56,217,169,.14);color:var(--teal)}
+</style>
+</head>
+<body>
+<header>
+  <h1>雷达 · A股短线题材与资金异动监控 — 系统架构图</h1>
+  <p><span class="pill">100% 离线矢量渲染</span>Python 3.11 + FastAPI + pywebview 原生桌面窗口 + 多源行情容灾缓存</p>
+</header>
+<main>
+  <section>
+    <h2>一、核心组件与数据流向</h2>
+    <div class="card">
+      <svg viewBox="0 0 1120 430" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b85a6"/>
+          </marker>
+        </defs>
+        <!-- Column 1: Data Sources -->
+        <rect x="16" y="20" width="215" height="390" rx="12" fill="#0d1522" stroke="#223149"/>
+        <text x="123" y="46" text-anchor="middle" fill="#8b9eb7" font-size="13" font-weight="700">多源公开行情接口（免东财风控）</text>
+        <rect x="32" y="66" width="183" height="62" rx="8" fill="#152236" stroke="#4dabf7"/>
+        <text x="123" y="92" text-anchor="middle" fill="#e8eef7" font-size="13" font-weight="700">腾讯批量行情</text>
+        <text x="123" y="112" text-anchor="middle" fill="#8b9eb7" font-size="11">qt.gtimg.cn · 盘中10s / 前复权K线</text>
+
+        <rect x="32" y="148" width="183" height="62" rx="8" fill="#152236" stroke="#4dabf7"/>
+        <text x="123" y="174" text-anchor="middle" fill="#e8eef7" font-size="13" font-weight="700">新浪名录与资金榜</text>
+        <text x="123" y="194" text-anchor="middle" fill="#8b9eb7" font-size="11">全市场5578只名录 + 主力净流40s</text>
+
+        <rect x="32" y="230" width="183" height="62" rx="8" fill="#152236" stroke="#4dabf7"/>
+        <text x="123" y="256" text-anchor="middle" fill="#e8eef7" font-size="13" font-weight="700">同花顺涨停与概念</text>
+        <text x="123" y="276" text-anchor="middle" fill="#8b9eb7" font-size="11">涨停池/炸板/361概念/涨停原因</text>
+
+        <rect x="32" y="318" width="183" height="74" rx="8" fill="#132624" stroke="#38d9a9"/>
+        <text x="123" y="346" text-anchor="middle" fill="#38d9a9" font-size="13" font-weight="700">本机多级磁盘缓存 data/</text>
+        <text x="123" y="366" text-anchor="middle" fill="#8b9eb7" font-size="11">master / concepts / cycles / reviews</text>
+        <text x="123" y="382" text-anchor="middle" fill="#8b9eb7" font-size="11">断网或非交易日自动无缝降级展示</text>
+
+        <!-- Column 2: Engines -->
+        <rect x="275" y="20" width="270" height="390" rx="12" fill="#0d1522" stroke="#223149"/>
+        <text x="410" y="46" text-anchor="middle" fill="#8b9eb7" font-size="13" font-weight="700">核心量化分析引擎 app/</text>
+
+        <rect x="293" y="66" width="234" height="52" rx="8" fill="#1a2436" stroke="#f5b942"/>
+        <text x="410" y="88" text-anchor="middle" fill="#f5b942" font-size="13" font-weight="700">ThemeBook · 题材引擎</text>
+        <text x="410" y="106" text-anchor="middle" fill="#8b9eb7" font-size="11">themes.py + config/themes.json（字辈/概念/主线）</text>
+
+        <rect x="293" y="130" width="234" height="52" rx="8" fill="#1a2436" stroke="#f5b942"/>
+        <text x="410" y="152" text-anchor="middle" fill="#f5b942" font-size="13" font-weight="700">Cycle &amp; Leader · 周期与龙头识别</text>
+        <text x="410" y="170" text-anchor="middle" fill="#8b9eb7" font-size="11">cycle.py / leader.py（大小周期阶段 + 空间龙）</text>
+
+        <rect x="293" y="194" width="234" height="52" rx="8" fill="#1a2436" stroke="#f5b942"/>
+        <text x="410" y="216" text-anchor="middle" fill="#f5b942" font-size="13" font-weight="700">Strategy &amp; Picks · 多因子选股</text>
+        <text x="410" y="234" text-anchor="middle" fill="#8b9eb7" font-size="11">strategy.py / picks.py / trend.py / pattern.py</text>
+
+        <rect x="293" y="258" width="234" height="52" rx="8" fill="#1a2436" stroke="#f5b942"/>
+        <text x="410" y="280" text-anchor="middle" fill="#f5b942" font-size="13" font-weight="700">Review · 收盘情绪复盘引擎</text>
+        <text x="410" y="298" text-anchor="middle" fill="#8b9eb7" font-size="11">review.py（连板梯队/首封时间/历史周期回溯）</text>
+
+        <rect x="293" y="322" width="234" height="68" rx="8" fill="#1a2436" stroke="#ff6b6b"/>
+        <text x="410" y="346" text-anchor="middle" fill="#ff6b6b" font-size="13" font-weight="700">KLine &amp; Watch · 个股与监控</text>
+        <text x="410" y="366" text-anchor="middle" fill="#8b9eb7" font-size="11">kline.py (800根前复权) + control.py / watch.py</text>
+
+        <!-- Column 3: Service & API -->
+        <rect x="590" y="20" width="225" height="390" rx="12" fill="#0d1522" stroke="#223149"/>
+        <text x="702" y="46" text-anchor="middle" fill="#8b9eb7" font-size="13" font-weight="700">服务编排与本地 API</text>
+
+        <rect x="608" y="88" width="189" height="92" rx="8" fill="#152236" stroke="#38d9a9"/>
+        <text x="702" y="118" text-anchor="middle" fill="#38d9a9" font-size="13" font-weight="700">Service 后台轮询编排</text>
+        <text x="702" y="138" text-anchor="middle" fill="#8b9eb7" font-size="11">app/service.py</text>
+        <text x="702" y="156" text-anchor="middle" fill="#8b9eb7" font-size="11">异步并行刷新 + 内存快照</text>
+
+        <rect x="608" y="218" width="189" height="92" rx="8" fill="#152236" stroke="#4dabf7"/>
+        <text x="702" y="248" text-anchor="middle" fill="#4dabf7" font-size="13" font-weight="700">FastAPI + Uvicorn</text>
+        <text x="702" y="268" text-anchor="middle" fill="#8b9eb7" font-size="11">app/server.py + run.py</text>
+        <text x="702" y="286" text-anchor="middle" fill="#8b9eb7" font-size="11">127.0.0.1:18899 自寻空闲端口</text>
+
+        <!-- Column 4: Desktop & Web UI -->
+        <rect x="860" y="20" width="244" height="390" rx="12" fill="#0d1522" stroke="#223149"/>
+        <text x="982" y="46" text-anchor="middle" fill="#8b9eb7" font-size="13" font-weight="700">客户端与 5 大可视化界面</text>
+
+        <rect x="878" y="72" width="208" height="66" rx="8" fill="#1c273a" stroke="#f5b942"/>
+        <text x="982" y="100" text-anchor="middle" fill="#e8eef7" font-size="13" font-weight="700">PyInstaller 便携桌面端</text>
+        <text x="982" y="120" text-anchor="middle" fill="#8b9eb7" font-size="11">WebView2 原生窗 / 浏览器自动降级</text>
+
+        <rect x="878" y="158" width="208" height="232" rx="8" fill="#131c2b" stroke="#2f4260"/>
+        <text x="982" y="186" text-anchor="middle" fill="#38d9a9" font-size="13" font-weight="700">web/ 原生零框架前端</text>
+        <text x="896" y="216" fill="#e8eef7" font-size="12">• 题材：主线周期 / 热度 / 成分股</text>
+        <text x="896" y="246" fill="#e8eef7" font-size="12">• 涨停逻辑：连板梯队 / 封单 / 原因</text>
+        <text x="896" y="276" fill="#e8eef7" font-size="12">• 策略选股：强势/潜力/回调/趋势</text>
+        <text x="896" y="306" fill="#e8eef7" font-size="12">• 自选：个股抽屉 + 800根日K线</text>
+        <text x="896" y="336" fill="#e8eef7" font-size="12">• 复盘：情绪阶段 / 历史周期测算</text>
+        <text x="896" y="368" fill="#8b9eb7" font-size="11">index.html + app.js + style.css</text>
+
+        <!-- Arrows -->
+        <line x1="231" y1="180" x2="273" y2="180" stroke="#6b85a6" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="231" y1="355" x2="273" y2="355" stroke="#38d9a9" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="545" y1="134" x2="606" y2="134" stroke="#6b85a6" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="545" y1="264" x2="606" y2="264" stroke="#6b85a6" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="702" y1="180" x2="702" y2="216" stroke="#6b85a6" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="815" y1="264" x2="876" y2="264" stroke="#6b85a6" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="982" y1="138" x2="982" y2="156" stroke="#f5b942" stroke-width="2" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+  </section>
+  <section>
+    <h2>二、关键模块说明</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>目录 / 文件</th><th>职责说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>源码/run.py</code></td><td>一键启动入口：自动寻址可用端口，拉起 Uvicorn + FastAPI，优先打开 WebView2 桌面窗，异常时无缝降级默认浏览器</td></tr>
+          <tr><td><code>源码/app/service.py</code></td><td>后台多源行情轮询与内存快照编排，实现盘中低延迟刷新与离线磁盘缓存双轨兜底</td></tr>
+          <tr><td><code>源码/app/themes.py</code> / <code>cycle.py</code></td><td>题材分类（字辈/概念/自动发现）与短线市场大小周期阶段识别引擎</td></tr>
+          <tr><td><code>源码/app/strategy.py</code> / <code>picks.py</code></td><td>基于多轮回测沉淀的强势股、涨停回调、低位潜力与趋势选股评分模型</td></tr>
+          <tr><td><code>源码/web/</code></td><td>原生 HTML/CSS/JS 前端界面，含交互式日 K 线抽屉与 5 大监控视图</td></tr>
+          <tr><td><code>便携版安装包/雷达-便携版.zip</code></td><td>PyInstaller 打包的免安装 Windows 可执行版本（已预置最新公开行情离线快照，非交易日/离线也可完整浏览）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>
