@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《陪你看山》2026 知乎黑客松 S3 — 项目展示、宣传片与实机画廊</title>
+<style>
+  :root{--bg:#091112;--card:#101e1f;--card2:#16292a;--line:#233e3e;--accent:#2dd4bf;--gold:#f5b942;--coral:#e07a5f;--text:#eef6f5;--muted:#9cb6b4}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 18% 0%,#122b2b 0%,#091112 55%);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65}
+  a{color:var(--accent);text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 76px}
+  .hero{background:linear-gradient(135deg,rgba(19,44,44,.95),rgba(13,26,28,.95));border:1px solid var(--line);border-radius:20px;padding:28px 30px;margin-bottom:26px}
+  .hero-flex{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .hero-icon{width:92px;height:92px;border-radius:20px;border:1px solid var(--line);object-fit:cover;cursor:zoom-in}
+  .hero h1{margin:0 0 6px;font-size:27px;letter-spacing:.4px}
+  .hero p{margin:0;color:var(--muted);max-width:780px;font-size:14.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{font-size:12px;padding:3px 11px;border-radius:999px;background:rgba(45,212,191,.13);color:var(--accent);border:1px solid rgba(45,212,191,.3)}
+  .badge.warm{background:rgba(245,185,66,.14);color:#fde68a;border-color:rgba(245,185,66,.32)}
+  .badge.coral{background:rgba(224,122,95,.16);color:#fdb49d;border-color:rgba(224,122,95,.34)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:11px;background:var(--gold);color:#111;font-weight:700;font-size:13.5px;border:none;cursor:pointer}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.teal{background:var(--accent);color:#062322}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);font-weight:600}
+  h2{font-size:18.5px;margin:32px 0 14px;border-left:3px solid var(--gold);padding-left:10px}
+  .video-card{background:#060c0d;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .video-card video{width:100%;display:block;aspect-ratio:16/9;background:#000}
+  .video-cap{padding:12px 18px;background:var(--card);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13.5px;color:var(--muted)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;transition:transform .18s,border-color .18s}
+  figure:hover{transform:translateY(-2px);border-color:var(--accent)}
+  figure img{width:100%;display:block;object-fit:cover}
+  figcaption{padding:10px 13px;font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin:0 0 8px;font-size:15.5px;color:#fde68a}
+  .card p{margin:0;font-size:13.5px;color:var(--muted)}
+  .note{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25);border-radius:12px;padding:14px 16px;font-size:13.5px;color:#ccfbf1;margin-top:20px}
+  dialog{background:#060c0d;border:1px solid var(--line);border-radius:14px;padding:12px;max-width:95vw;max-height:95vh}
+  dialog::backdrop{background:rgba(0,0,0,.85)}
+  dialog img{max-width:90vw;max-height:86vh;display:block;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-flex">
+      <img class="hero-icon" src="./宣传片与界面截图/项目ICON.png" alt="陪你看山 ICON" onclick="zoom(this.src)">
+      <div style="flex:1;min-width:260px">
+        <h1>《陪你看山》· 2026 知乎黑客松 S3 参赛代表作</h1>
+        <p>“天高路远，我愿陪你看山。”—— 赛道二「AI × 陪伴与交互」全栈独立作品：将 3D 五峰浮岛、发布前对抗围读（对照知乎真实讨论）、AI 破冰退场深夜圆桌、语义漂流信封、Idea 开源社区、C# 原生透明悬浮桌宠与跨厂商多模型分配师融为同一陪伴闭环。</p>
+        <div class="badges">
+          <span class="badge warm">2026 知乎黑客松 S3 · AI × 陪伴与交互</span>
+          <span class="badge">已正式上线知乎 AI Works（HTTPS）</span>
+          <span class="badge coral">Three.js 3D 浮岛 + C# 零依赖原生桌宠</span>
+          <span class="badge">MIT 开源 · 含完整产品计划书与 1080p 宣传片</span>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn teal" href="./点我直接体验_陪你看山3D网页版.html" target="_blank">⚡ 离线体验 3D 网页版（双击即开）</a>
+      <a class="btn" href="https://tiyeb49t10fm.aiworks.site" target="_blank" rel="noopener">🌐 访问 AI Works 线上正式站</a>
+      <a class="btn sec" href="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/kanshan-desktop-win64.zip">📦 获取 Windows 原生桌宠 (5.8 MB)</a>
+      <a class="btn sec" href="./产品计划书与路演文档/《陪你看山》产品说明计划书.pdf" target="_blank">📄 阅读产品说明计划书 (PDF)</a>
+      <a class="btn sec" href="https://github.com/1101-cu/pei-ni-kan-shan" target="_blank" rel="noopener">🐙 GitHub 开源仓库</a>
+      <a class="btn sec" href="https://www.zhihu.com/project/detail/270819" target="_blank" rel="noopener">📘 知乎项目广场页</a>
+    </div>
+  </div>
+
+  <h2>一、1080p 产品宣传片（浏览器直接播放）</h2>
+  <div class="video-card">
+    <video controls preload="metadata" poster="./宣传片与界面截图/项目封面图.png" src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/kanshan_promo_1080p.mp4"></video>
+    <div class="video-cap">
+      <span>🎬 <b>《陪你看山》完整产品宣传片</b>（1920×1080 · H.264 + AAC · 1分56秒 · HyperFrames 程序化动效合成）</span>
+      <a href="https://www.zhihu.com/pin/2112501448009311252" target="_blank" rel="noopener">🔗 知乎公开视频想法原帖</a>
+    </div>
+  </div>
+
+  <h2>二、实机核心界面画廊（点击任意截图全屏放大）</h2>
+  <div class="gallery">
+    <figure onclick="zoom('./宣传片与界面截图/ui/island3d.png')"><img src="./宣传片与界面截图/ui/island3d.png" alt="3D 五峰小岛"><figcaption>01 · 3D 青绿五峰浮岛总览（Three.js 实时交互空间）</figcaption></figure>
+    <figure onclick="zoom('./宣传片与界面截图/ui/review.png')"><img src="./宣传片与界面截图/ui/review.png" alt="发布前围读"><figcaption>02 · 发布前围读：五座山角色卡对抗式审稿 + 原文定位改写</figcaption></figure>
+    <figure onclick="zoom('./宣传片与界面截图/ui/review-zhihu-ref.png')"><img src="./宣传片与界面截图/ui/review-zhihu-ref.png" alt="知乎真实讨论对照"><figcaption>03 · 对照知乎真实讨论：高危原句自动提词检索反方与高赞观点</figcaption></figure>
+    <figure onclick="zoom('./宣传片与界面截图/ui/roundtable.png')"><img src="./宣传片与界面截图/ui/roundtable.png" alt="深夜圆桌"><figcaption>04 · 深夜圆桌：匿名议题匹配 + AI 主持人破冰后主动退场</figcaption></figure>
+    <figure onclick="zoom('./宣传片与界面截图/ui/envelope.png')"><img src="./宣传片与界面截图/ui/envelope.png" alt="漂流信封"><figcaption>05 · 漂流信封：AI 语义心境理解与双向匿名换信</figcaption></figure>
+    <figure onclick="zoom('./宣传片与界面截图/ui/ideas.png')"><img src="./宣传片与界面截图/ui/ideas.png" alt="Idea 开源社区"><figcaption>06 · Idea 开源社区：支持 Star / Fork / Issue / PR Merge 的创意版 GitHub</figcaption></figure>
+    <figure onclick="zoom('./宣传片与界面截图/ui/pet.png')"><img src="./宣传片与界面截图/ui/pet.png" alt="桌宠与内心日记"><figcaption>07 · 刘看山透明悬浮桌宠：6 组动图切换、5 人格与克制型行为日记</figcaption></figure>
+    <figure onclick="zoom('./宣传片与界面截图/ui/dispatch.png')"><img src="./宣传片与界面截图/ui/dispatch.png" alt="多模型分配师"><figcaption>08 · 多模型分配师：跨厂商混搭协作池与实时 Token/耗时对比回执</figcaption></figure>
+  </div>
+
+  <h2>三、核心技术与产品工程亮点</h2>
+  <div class="grid">
+    <div class="card"><h3>全栈双端零依赖交付</h3><p>桌面端基于原生 C# / .NET Framework 4.x（单文件 `5.8 MB`，自带 6 组透明动图桌宠、系统托盘、Windows DPAPI 凭据加密与 `--self-test` 回归测试）；Web 端基于零外部依赖 Node.js + Three.js 3D 五峰浮岛，离线双击亦可流畅体验。</p></div>
+    <div class="card"><h3>多模型路由协作池</h3><p>支持同接口自动探测（`GET /models`）与跨厂商混搭（DeepSeek / 通义千问 / Kimi / 智谱 / 本机 Ollama），拆解、审阅与润色分岗接力，典型多步任务较单模型省 21% Token、快 24% 耗时。</p></div>
+    <div class="card"><h3>反沉迷克制设计哲学</h3><p>AI 定位为「人与人的摆渡人」：深夜圆桌破冰后主动退场；桌宠行为分析默认关闭且绝不读屏；内置危机信号安全护栏与完整产品计划书、路演逐字稿与评委 Q&amp;A 文档。</p></div>
+  </div>
+
+  <div class="note">
+    💡 <b>离线与隐私说明</b>：本目录已保留完整脱敏源码（<code>工程源码/app</code>、<code>web</code>、<code>server</code>）、PDF/Word/Markdown 产品计划书与路演 Q&amp;A 文档；不含任何私人服务器 IP、真实 API Key 或个人隐私数据。
+  </div>
+</div>
+
+<dialog id="lb" onclick="this.close()"></dialog>
+<script>function zoom(src){const d=document.getElementById('lb');d.innerHTML='<img src="'+src+'" alt="放大预览">';d.showModal();}</script>
+</body>
+</html>
