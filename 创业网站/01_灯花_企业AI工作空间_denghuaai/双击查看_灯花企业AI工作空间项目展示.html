@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灯花 · 企业 AI 工作空间（www.denghuaai.com）— 项目展示与实机画廊</title>
+<style>
+  :root{--bg:#081211;--card:#0f1f1d;--card2:#152b28;--line:#22423d;--accent:#2dd4bf;--gold:#f5b942;--text:#eef7f5;--muted:#97b5b0}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 18% 0%,#12322d 0%,#081211 55%);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65}
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 76px}
+  .hero{background:linear-gradient(135deg,rgba(16,45,41,.95),rgba(11,26,24,.95));border:1px solid var(--line);border-radius:20px;padding:30px 32px;margin-bottom:26px}
+  .hero h1{margin:0 0 8px;font-size:27px;letter-spacing:.3px}
+  .hero p{margin:0;color:var(--muted);max-width:820px;font-size:14.5px}
+  .badges{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .badge{padding:3px 11px;border-radius:999px;font-size:12px;background:rgba(45,212,191,.13);color:var(--accent);border:1px solid rgba(45,212,191,.3)}
+  .badge.warm{background:rgba(245,185,66,.14);color:#fde68a;border-color:rgba(245,185,66,.32)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .cta{display:inline-flex;align-items:center;gap:7px;padding:11px 20px;border-radius:11px;background:var(--accent);color:#042420;font-weight:800;text-decoration:none;font-size:14px}
+  .cta:hover{filter:brightness(1.08)}
+  .cta.gold{background:var(--gold);color:#111}
+  .cta.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);font-weight:600}
+  h2{font-size:18.5px;margin:32px 0 14px;border-left:3px solid var(--accent);padding-left:10px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin:0 0 8px;font-size:15.5px;color:#fde68a}
+  .card p{margin:0;font-size:13.5px;color:var(--muted)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;cursor:zoom-in;transition:transform .18s,border-color .18s}
+  figure:hover{transform:translateY(-2px);border-color:var(--accent)}
+  figure img{width:100%;display:block;object-fit:cover}
+  figcaption{padding:10px 13px;font-size:13px;color:var(--muted)}
+  .note{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25);border-radius:12px;padding:14px 16px;font-size:13.5px;color:#ccfbf1;margin-top:22px}
+  dialog{background:#060d0c;border:1px solid var(--line);border-radius:14px;padding:12px;max-width:95vw;max-height:95vh}
+  dialog::backdrop{background:rgba(0,0,0,.85)}
+  dialog img{max-width:90vw;max-height:86vh;display:block;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>灯花 · 企业 AI 工作空间（www.denghuaai.com）</h1>
+    <p>原「灯花 AI 客服平台」与「序场 Flowbase」正式融合升级的多租户企业 AI 低代码工作流与经营 SaaS：一句话描述企业业务，AI 通过结构化输出生成带字段校验、公式计算、条件金额审批与跨应用自动联动的业务系统，并将 AI 严格约束在可控边界内。</p>
+    <div class="badges">
+      <span class="badge">线上正式站 HTTPS（蒙ICP备2026014414号-1）</span>
+      <span class="badge warm">31 项核心接口测试 + 5 项部署回退测试全通过</span>
+      <span class="badge">零重依赖 Node.js + SQLite WAL 多租户隔离</span>
+      <span class="badge warm">scrypt 密码库 + 微信支付 APIv3 + SHA-256 原子发布</span>
+    </div>
+    <div class="actions">
+      <a class="cta" href="./点我直接体验_灯花企业AI工作空间.html" target="_blank">⚡ 离线体验完整工作空间（免登录 · 含制造/教培双演示企业）</a>
+      <a class="cta gold" href="https://www.denghuaai.com" target="_blank" rel="noopener">🌐 访问线上正式站 www.denghuaai.com</a>
+    </div>
+  </div>
+
+  <h2>一、实机核心界面画廊（点击任意截图全屏放大）</h2>
+  <div class="gallery">
+    <figure onclick="zoom('./实机截图/01_登录与演示入口.png')"><img src="./实机截图/01_登录与演示入口.png" alt="登录与演示入口"><figcaption>01 · 企业工作空间入口：企业 Key + 密码登录 / 首次短信注册 / 双行业演示入口</figcaption></figure>
+    <figure onclick="zoom('./实机截图/02_青屿精工工作台.png')"><img src="./实机截图/02_青屿精工工作台.png" alt="青屿精工制造工作台"><figcaption>02 · 制造企业工作台（青屿精工）：优先审批（¥81,600 大额报价）、团队在办、近 7 天办结与企业 AI</figcaption></figure>
+    <figure onclick="zoom('./实机截图/03_应用搭建与模板库.png')"><img src="./实机截图/03_应用搭建与模板库.png" alt="应用搭建与工作流梳理"><figcaption>03 · 一句话搭建与流程梳理：支持自然语言搭建、15 套行业模板与导入 Excel/DOCX/PDF 分析</figcaption></figure>
+    <figure onclick="zoom('./实机截图/04_业务地图与AI边界.png')"><img src="./实机截图/04_业务地图与AI边界.png" alt="业务地图与AI边界"><figcaption>04 · 业务地图与 AI 边界：可视化展示岗位交接链，大额审批/质检验收强制标记「禁用 AI」</figcaption></figure>
+    <figure onclick="zoom('./实机截图/05_经营分析与异常监测.png')"><img src="./实机截图/05_经营分析与异常监测.png" alt="经营分析与异常监测"><figcaption>05 · 经营分析与岗位巡检：实时监控临期/超时积压、近 7 天金额走势与无人负责岗位提醒</figcaption></figure>
+    <figure onclick="zoom('./实机截图/06_应用联动与开放接口.png')"><img src="./实机截图/06_应用联动与开放接口.png" alt="应用联动与外部接口"><figcaption>06 · 应用联动与开放接口：报价办结自动转排产（DAG 防循环），支持签发单版本只读/只写 Bearer 接口</figcaption></figure>
+    <figure onclick="zoom('./实机截图/07_青禾学堂教培工作台.png')"><img src="./实机截图/07_青禾学堂教培工作台.png" alt="青禾学堂教培工作台"><figcaption>07 · 多行业自适应主题与布局（青禾学堂）：教培行业自动切换靛蓝主题与「今日日程」排课视图</figcaption></figure>
+  </div>
+
+  <h2>二、核心工程与产品架构亮点</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>1. 声明式 AI 低代码引擎与安全护栏</h3>
+      <p>基于 DeepSeek <code>json_object</code> 结构化输出生成字段校验、四则/比率公式与金额条件审批，绝不执行任意生成代码；审批/付款/验收等环节强制「禁用 AI」，禁止数据绝不传出，已发布应用脱离大模型仍独立运行。</p>
+    </div>
+    <div class="card">
+      <h3>2. 多租户隔离与生产级密码/支付安全</h3>
+      <p>采用 Node.js 内置 <code>node:sqlite</code> WAL 模式 + <code>rev</code> 乐观锁；独立 <code>passwords</code> 表以 <code>scrypt (N=32768)</code> + <code>timingSafeEqual</code> 存储；原生 <code>node:crypto</code> 实现微信支付 APIv3 双向验签、AEAD_AES_256_GCM 解密与事务幂等续期。</p>
+    </div>
+    <div class="card">
+      <h3>3. DAG 跨应用联动、外部接口与原子发布</h3>
+      <p>办结后自动流转下游应用并内置有向图环路检测；<code>Bearer</code> 外部接口基于 <code>externalId</code> 严格幂等防重；自研 SHA-256 白名单打包与 Nginx 健康检查失败自动回退发布脚本，通过 31 项 Node + 5 项 Python 自动化测试。</p>
+    </div>
+  </div>
+
+  <div class="note">
+    💡 <b>面试官试玩建议</b>：点击上方绿色按钮打开离线单文件版，直接点击右侧「制造企业（青屿精工）」或「教育机构（青禾学堂）」即可免密进入完整工作空间，实际体验发起报价（输入金额 &gt; 5 万观察自动触发老板大额审批）、用一句话新建应用、配置跨应用联动与生成 7 日经营周报！
+  </div>
+</div>
+
+<dialog id="lb" onclick="this.close()"></dialog>
+<script>function zoom(src){const d=document.getElementById('lb');d.innerHTML='<img src="'+src+'" alt="放大预览">';d.showModal();}</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 创作作品集 — 面试官一站式免安装体验导览</title>
+<style>
+  :root{--bg:#090d14;--surface:#121a27;--surface2:#182336;--line:#24334c;--gold:#f5b942;--teal:#2dd4bf;--blue:#60a5fa;--rose:#fb7185;--text:#eef3fa;--muted:#93a4bc}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 15% 0%,#15243c 0%,#090d14 50%);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:1220px;margin:0 auto;padding:32px 22px 80px}
+  .hero{background:linear-gradient(135deg,rgba(24,37,59,.95),rgba(15,24,38,.95));border:1px solid var(--line);border-radius:20px;padding:32px 34px;margin-bottom:26px}
+  .hero h1{margin:0 0 10px;font-size:30px;letter-spacing:.3px}
+  .hero p{margin:0;color:var(--muted);max-width:820px;font-size:15px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-top:22px}
+  .stat{background:rgba(9,13,20,.55);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat b{display:block;font-size:20px;color:var(--gold)}
+  .stat span{font-size:12px;color:var(--muted)}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
+  .tab{background:var(--surface);border:1px solid var(--line);color:var(--text);padding:8px 16px;border-radius:999px;font-size:13.5px;cursor:pointer;font-family:inherit}
+  .tab.active,.tab:hover{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 14px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .section-head h2{margin:0;font-size:19px}
+  .section-head span{font-size:12.5px;color:var(--muted)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .18s,transform .18s}
+  .card:hover{border-color:var(--blue);transform:translateY(-2px)}
+  .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tag{font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:600}
+  .t-live{background:rgba(45,212,191,.15);color:var(--teal)}
+  .t-play{background:rgba(245,185,66,.16);color:var(--gold)}
+  .t-app{background:rgba(96,165,250,.16);color:#93c5fd}
+  .t-media{background:rgba(251,113,133,.16);color:#fda4af}
+  .card h3{margin:0 0 8px;font-size:17px}
+  .card p{margin:0 0 16px;font-size:13.5px;color:var(--muted)}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{display:inline-flex;align-items:center;gap:5px;padding:9px 14px;border-radius:10px;background:var(--gold);color:#111;font-weight:700;font-size:13px;text-decoration:none}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.sec{background:var(--surface2);color:var(--text);border:1px solid var(--line);font-weight:600}
+  .tip{margin-top:34px;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.24);border-radius:14px;padding:16px 20px;font-size:13.5px;color:#cbd5e1}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>AI 创作作品集 · 面试官一站式免安装导览</h1>
+    <p>本页 100% 离线运行、零外部依赖，Windows 与 macOS 均可直接浏览。所有网页产品、小游戏、辩论软件、架构图与 9 支 1080p 程序化音乐动画 MV 均已处理为<b>浏览器一键直接打开体验</b>（无需安装 Python、Node.js 或任何开发环境）。</p>
+    <div class="stats">
+      <div class="stat"><b>1 套旗舰</b><span>已上线多租户企业 AI SaaS</span></div>
+      <div class="stat"><b>1 项</b><span>知乎黑客松 S3 全栈代表作</span></div>
+      <div class="stat"><b>3 款 + 2 案</b><span>独立游戏（全部浏览器即玩）</span></div>
+      <div class="stat"><b>2 款</b><span>桌面端效率 / 量化软件</span></div>
+      <div class="stat"><b>9 支</b><span>1080p 纯代码程序化 MV</span></div>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" onclick="filterCat('all',this)">全部六大分类</button>
+    <button class="tab" onclick="filterCat('web',this)">创业网站</button>
+    <button class="tab" onclick="filterCat('hackathon',this)">黑客松作品</button>
+    <button class="tab" onclick="filterCat('game',this)">游戏</button>
+    <button class="tab" onclick="filterCat('stock',this)">股票软件</button>
+    <button class="tab" onclick="filterCat('debate',this)">辩论赛软件</button>
+    <button class="tab" onclick="filterCat('mv',this)">音乐动画 MV</button>
+  </div>
+
+  <!-- 1. 创业网站 -->
+  <div class="cat-block" data-cat="web">
+    <div class="section-head"><h2>一、创业网站（旗舰融合产品 · 已上线 HTTPS）</h2><span>原「灯花 + 序场」正式融合升级 · 支持离线免密体验完整双行业工作空间</span></div>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag t-live">🌐 www.denghuaai.com</span><span class="tag t-play">⚡ 离线双行业工作空间即开</span><span class="tag t-app">31+5 自动化测试 · 微信支付 · 多租户</span></div>
+          <h3>灯花 · 企业 AI 工作空间（原「灯花 + 序场」融合升级）</h3>
+          <p>多租户企业 AI 低代码工作流与经营 SaaS：一句话描述业务，通过 DeepSeek 结构化输出一键生成带字段校验、公式计算、条件金额审批与 DAG 防循环跨应用联动的业务系统；高危环节强制禁用 AI，配套 <code>node:sqlite</code> WAL、<code>scrypt</code> 密码库、<code>Bearer</code> 外部接口、微信支付 APIv3 续费与 SHA-256 自动回退发布体系。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./创业网站/01_灯花_企业AI工作空间_denghuaai/点我直接体验_灯花企业AI工作空间.html" target="_blank">⚡ 离线体验完整工作空间</a>
+          <a class="btn sec" href="./创业网站/01_灯花_企业AI工作空间_denghuaai/双击查看_灯花企业AI工作空间项目展示.html" target="_blank">🖼️ 浏览 7 张实机界面画廊</a>
+          <a class="btn sec" href="https://www.denghuaai.com" target="_blank" rel="noopener">🌐 访问线上正式站</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 黑客松作品 -->
+  <div class="cat-block" data-cat="hackathon">
+    <div class="section-head"><h2>二、黑客松作品（2026 知乎黑客松 S3 · AI × 陪伴与交互）</h2><span>已上线 AI Works 正式站 · 附离线 3D 网页体验版、1080p 宣传片、产品计划书与 Windows 透明桌宠</span></div>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag t-live">🏆 2026 知乎黑客松 S3</span><span class="tag t-play">⚡ 离线 3D 浮岛即开</span><span class="tag t-app">C# 原生透明桌宠 + 全栈开源</span></div>
+          <h3>《陪你看山》· 3D 五峰浮岛 × 国民级 AI 陪伴工作台</h3>
+          <p>打通「3D 五峰浮岛 → 五座山发布前对抗围读（对照知乎真实讨论）→ AI 破冰即退场深夜圆桌 → 语义漂流信封 → Idea 开源社区（Fork/PR）→ 6 组动图透明桌宠 → 跨厂商多模型分配师（省 21% Token / 快 24% 耗时）」完整闭环，已正式上线知乎 AI Works 并 MIT 开源。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./黑客松作品/双击查看_陪你看山项目展示与宣传片.html" target="_blank">🎬 看宣传片与实机画廊</a>
+          <a class="btn sec" href="./黑客松作品/点我直接体验_陪你看山3D网页版.html" target="_blank">⚡ 离线体验 3D 网页版</a>
+          <a class="btn sec" href="https://tiyeb49t10fm.aiworks.site" target="_blank" rel="noopener">🌐 AI Works 线上正式站</a>
+          <a class="btn sec" href="./黑客松作品/产品计划书与路演文档/《陪你看山》产品说明计划书.pdf" target="_blank">📄 产品计划书 (PDF)</a>
+          <a class="btn sec" href="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/kanshan-desktop-win64.zip">📦 Windows 透明桌宠</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 游戏 -->
+  <div class="cat-block" data-cat="game">
+    <div class="section-head"><h2>三、游戏作品（3 款浏览器可玩独立游戏 + 2 份完整剧情策划案）</h2><span>全部已移植为离线 HTML5 网页版 · 双击即玩 · 附原版 Lua 源码、高清实机画廊与配音试听</span></div>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag t-play">🔦 3D 第一人称网页即玩</span><span class="tag t-live">原版真人配音 + Boss 直通</span></div>
+          <h3>《潮汐之约》3D 第一人称心理恐怖生存游戏</h3>
+          <p>纯黑手电筒光影求生 × 强光聚焦破敌 × 手摇发电 × 3 种机制暗影猎手 × 3 阶段北崖灯塔 Boss 战 × 双结局叙事；内置 5 卷真人中文配音磁带与 5 件隐藏信物，支持面试官一键直达 Boss 战。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./游戏/01_潮汐之约_3D心理恐怖生存游戏/点我直接游玩_潮汐之约3D.html" target="_blank">▶ 立即游玩 3D 网页版</a>
+          <a class="btn sec" href="./游戏/01_潮汐之约_3D心理恐怖生存游戏/双击查看实机展示与配音试听.html" target="_blank">🎧 实机画廊与配音</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag t-play">🌙 月面 + 轨道双模式即玩</span><span class="tag t-app">重力反转 + 12 种工坊合成</span></div>
+          <h3>《Starfall》月球重力探索与轨道航行沙盒</h3>
+          <p>在荧光月面挖掘建造、借「引潮锚」反转重力倒立踏上悬浮浮礁、种下「潮芽」自动生长 6 格藤桥、接通 6 座测绘站，或一键「升空进轨」在四大星域采矿修复三座信标解锁相位背包。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./游戏/02_Starfall_月球探索解压小游戏/点我直接游玩_Starfall.html" target="_blank">▶ 立即游玩网页版</a>
+          <a class="btn sec" href="./游戏/02_Starfall_月球探索解压小游戏/双击查看实机展示.html" target="_blank">🖼️ 实机截图与架构</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag t-play">🦖 10 关主线 + 无尽即玩</span><span class="tag t-media">原版棋子美术 + MP3 音效</span></div>
+          <h3>《奶龙消消乐》TapTap 三消小游戏</h3>
+          <p>完整复刻 10 关主线（薄/厚冰块、1/2 层曲奇木箱斜滑、4/5 连及 L·T 型特效与超级组合技）与无尽狂欢模式，支持 3 种道具、智能提示与面试官一键解锁全 10 关（原版已接入 TapTap AppID 1113236）。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./游戏/03_奶龙消消乐_三消小游戏/点我直接游玩_奶龙消消乐.html" target="_blank">▶ 立即游玩网页版</a>
+          <a class="btn sec" href="./游戏/03_奶龙消消乐_三消小游戏/双击查看美术与音效展示.html" target="_blank">🎨 美术与音效画廊</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 股票软件 -->
+  <div class="cat-block" data-cat="stock">
+    <div class="section-head"><h2>四、股票软件（量化短线桌面端）</h2><span>Windows 可直接运行便携版 · 全平台可看界面画廊与离线架构图</span></div>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag t-app">📦 Windows 便携版（内置离线行情）</span><span class="tag t-live">Mac / 离线可浏览画廊</span></div>
+          <h3>雷达 · A股短线题材与资金异动监控</h3>
+          <p>Python + FastAPI + pywebview 打造的本机短线监控终端：整合腾讯/新浪/同花顺多源行情，支持题材大小周期、连板梯队、涨停逻辑、多因子回测选股、800 根前复权 K 线与收盘复盘。便携版已预置公开行情快照，周末/断网打开同样完整展示。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./股票软件/双击预览_雷达界面与功能画廊.html" target="_blank">🖼️ 浏览全功能实机画廊</a>
+          <a class="btn sec" href="./股票软件/软件架构图_浏览器打开.html" target="_blank">🧩 离线系统架构图</a>
+          <a class="btn sec" href="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/radar-portable-win64.zip">📦 获取 Windows 便携版</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 辩论赛软件 -->
+  <div class="cat-block" data-cat="debate">
+    <div class="section-head"><h2>五、辩论赛软件（AI 驱动攻防导图）</h2><span>同时提供浏览器免安装体验版 + Windows 桌面完全体</span></div>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag t-play">⚡ 浏览器双击直接体验</span><span class="tag t-app">📦 Windows 便携桌面版</span></div>
+          <h3>交锋 · 辩论攻防导图（v0.2）</h3>
+          <p>专为辩论赛设计的攻防推演画布（定义 → 论点/一二论 → 攻防追问链 → 结辩），支持 BYOK 接入 DeepSeek/OpenAI/Kimi 生成攻防初稿、卡片就地编辑、一键自动排版与导出 WPS/Word (.docx) 及 Markdown。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./辩论赛软件/双击直接体验_交锋网页版.html" target="_blank">⚡ 立即打开浏览器版体验</a>
+          <a class="btn sec" href="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/jiaofeng-portable-win64.zip">📦 获取 Windows 桌面便携版</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 音乐动画 MV -->
+  <div class="cat-block" data-cat="mv">
+    <div class="section-head"><h2>六、音乐动画 MV（9 支全曲成片 + 工程工作流）</h2><span>零图生图模型 · 纯代码程序化逐帧渲染 · H.264 通用编码全平台直播</span></div>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag t-media">🎬 9 支 1080p 全曲直播</span><span class="tag t-play">9 种程序化画风对比</span></div>
+          <h3>AI 程序化音乐动画 MV 影院与 AIMV 工作流</h3>
+          <p>用 p5.js / p5.brush / Canvas 2D 纯代码逐帧渲染全曲 1080p MV，涵盖《我好想你》《黑白（银盐默片）》《脱胎换骨（94镜/23场景）》《恋人（精修版）》《主角（真一镜到底）》等 9 支成片，并沉淀完整机器验收脚本与 Skill 包。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./音乐动画MV/双击打开_MV影院与画风画廊.html" target="_blank">🎬 打开 MV 影院与画风画廊</a>
+          <a class="btn sec" href="./音乐动画MV/03_AIMV程序化工作流与方法论/参考MV-歌词与画面对应分析_可视化报告.html" target="_blank">📊 量化拉片分析报告</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <b>📋 简历展示与隐私安全说明：</b>本作品集已完成全面脱敏（不含任何 API Key、商户私钥、服务器 IP 或个人隐私数据）。如面试官使用 macOS 或企业受限电脑无法运行 `.exe`，所有项目均可通过上方按钮在浏览器内零安装完整体验。
+  </div>
+</div>
+<script>
+function filterCat(cat, btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.cat-block').forEach(el=>{
+    el.classList.toggle('hidden', cat !== 'all' && el.dataset.cat !== cat);
+  });
+}
+</script>
+</body>
+</html>
