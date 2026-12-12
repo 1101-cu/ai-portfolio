@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《Starfall》月球探索与建造解压小游戏 — 实机展示</title>
+<style>
+  :root{--bg:#0b1018;--card:#131b29;--card2:#182336;--line:#25344d;--accent:#f59e0b;--teal:#2dd4bf;--blue:#60a5fa;--text:#eef3fa;--muted:#94a3b8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 72px}
+  .hero{background:linear-gradient(135deg,#131f33,#182438);border:1px solid var(--line);border-radius:18px;padding:28px 30px;margin-bottom:26px}
+  .hero h1{margin:0 0 8px;font-size:26px}
+  .hero p{margin:0;color:var(--muted);max-width:780px;font-size:14.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(45,212,191,.13);color:var(--teal);border:1px solid rgba(45,212,191,.28)}
+  .badge.warm{background:rgba(245,158,11,.14);color:#fcd34d;border-color:rgba(245,158,11,.3)}
+  .badge.blue{background:rgba(96,165,250,.14);color:#93c5fd;border-color:rgba(96,165,250,.3)}
+  h2{font-size:18px;margin:30px 0 14px;border-left:3px solid var(--accent);padding-left:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin:0 0 8px;font-size:15.5px;color:#fde68a}
+  .card p,.card li{font-size:13.5px;color:var(--muted)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;transition:transform .18s}
+  figure:hover{transform:translateY(-2px);border-color:var(--blue)}
+  figure img{width:100%;display:block;object-fit:cover}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  .audio-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .audio-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .audio-item strong{display:block;font-size:13.5px;margin-bottom:8px;color:var(--text)}
+  audio{width:100%;height:36px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;background:var(--accent);color:#111;font-weight:700;font-size:14px;cursor:pointer;border:none}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);font-weight:600}
+  .note{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:12px;padding:14px 16px;font-size:13.5px;color:#fde68a;margin-top:16px}
+  dialog{background:#070b11;border:1px solid var(--line);border-radius:14px;padding:12px;max-width:95vw;max-height:95vh}
+  dialog::backdrop{background:rgba(0,0,0,.85)}
+  dialog img{max-width:90vw;max-height:86vh;display:block;border-radius:8px}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <h1>《Starfall》月球探索与建造解压小游戏</h1>
+    <p>基于 TapTap Maker (UrhoX / NanoVG Lua) 打造的轻解压沙盒探索游戏：结合低重力轨道飞行切换、月面地形挖掘与建造、资源采集工坊合成以及多存档槽系统，原生适配桌面横屏与移动触屏。</p>
+    <div class="badges">
+      <span class="badge">14 个 Lua 模块（170 KB 源码）</span>
+      <span class="badge blue">桌面端 + 移动端触屏双适配</span>
+      <span class="badge warm">轨道飞行 ↔ 月面沙盒无缝切换</span>
+    </div>
+    <div class="note" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <span>💡 本作已完整移植为离线网页版（含引潮锚重力反转、潮芽藤桥、12 种工坊配方与轨道航行双模式），点击右侧按钮即可直接试玩；完整 TapTap Maker Lua 源码位于 <code>游戏源码/scripts/</code>。</span>
+      <a class="btn" href="./点我直接游玩_Starfall.html" target="_blank">🌙 立即游玩网页版</a>
+    </div>
+  </div>
+
+  <h2>一、多端实机运行截图（点击放大）</h2>
+  <div class="gallery">
+    <figure onclick="zoom('./实机截图/01_桌面端全景.png')"><img src="./实机截图/01_桌面端全景.png" alt="桌面端全景"><figcaption>01 · 桌面端全景视图</figcaption></figure>
+    <figure onclick="zoom('./实机截图/03_轨道切换实机.png')"><img src="./实机截图/03_轨道切换实机.png" alt="轨道切换"><figcaption>02 · 轨道飞行与降落衔接（Orbit ↔ Field）</figcaption></figure>
+    <figure onclick="zoom('./实机截图/04_月面探索与建造.png')"><img src="./实机截图/04_月面探索与建造.png" alt="月面探索"><figcaption>03 · 月面扩展探索与地形建造</figcaption></figure>
+    <figure onclick="zoom('./实机截图/05_合成与工坊界面.png')"><img src="./实机截图/05_合成与工坊界面.png" alt="合成工坊"><figcaption>04 · 物资收集与工坊合成系统</figcaption></figure>
+    <figure onclick="zoom('./实机截图/02_移动端竖屏.png')"><img src="./实机截图/02_移动端竖屏.png" alt="移动端竖屏"><figcaption>05 · 移动端竖屏布局适配</figcaption></figure>
+    <figure onclick="zoom('./实机截图/06_触屏适配界面.png')"><img src="./实机截图/06_触屏适配界面.png" alt="触屏操作"><figcaption>06 · 移动端触屏交互实机验证</figcaption></figure>
+  </div>
+
+  <h2>二、核心代码模块（<code>游戏源码/scripts/Starfall/</code>）</h2>
+  <div class="grid">
+    <div class="card"><h3>世界与地形引擎</h3><p><code>Terrain.lua</code> / <code>Surface.lua</code> / <code>Landscape.lua</code> / <code>World.lua</code>：程序化生成可编辑月面地形、土壤/岩石/平台建造与持久化编辑记录。</p></div>
+    <div class="card"><h3>轨道与飞行物理</h3><p><code>Orbit.lua</code> / <code>Flight.lua</code> / <code>Render.lua</code>：控制轨道视角切换、飞船推进与 NanoVG 矢量光效渲染。</p></div>
+    <div class="card"><h3>UI 与触屏交互</h3><p><code>FieldHud.lua</code> / <code>FieldPack.lua</code> / <code>FieldMap.lua</code> / <code>FieldKit.lua</code>：背包合成、小地图勘测与多点触控摇杆适配。</p></div>
+  </div>
+</div>
+
+<dialog id="lb" onclick="this.close()"></dialog>
+<script>function zoom(src){const d=document.getElementById('lb');d.innerHTML='<img src="'+src+'" alt="放大预览">';d.showModal();}</script>
+
+</body></html>

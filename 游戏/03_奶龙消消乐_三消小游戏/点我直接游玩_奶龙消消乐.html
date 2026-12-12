@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>奶龙消消乐 · 网页可玩版</title>
+<link rel="icon" href="./游戏美术与音频/assets/image/game_icon.png">
+<style>
+  :root{
+    --bg1:#1e2b58; --bg2:#39266d; --gold:#ffd447; --gold2:#ff9a2e;
+    --mint:#4ce699; --pink:#ff5d8f; --card:rgba(16,24,52,.86); --line:rgba(255,255,255,.16);
+    --text:#fff9ef; --muted:#c5d2f2;
+  }
+  *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 18%,#453087 0%,#1a2248 60%,#10152e 100%);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+  .screen.active{display:flex}
+
+  /* Title Screen */
+  .title-card{max-width:520px;width:100%;background:linear-gradient(180deg,rgba(29,39,84,.92),rgba(17,24,54,.95));border:2px solid rgba(255,212,71,.45);border-radius:26px;padding:28px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .mascot-stage{position:relative;height:132px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .mascot-img{width:118px;height:118px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.04)}}
+  .game-title{margin:0;font-size:36px;font-weight:900;background:linear-gradient(180deg,#fff3a8 0%,#ffbd2e 55%,#ff7a1f 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+  .game-sub{margin:6px 0 20px;color:var(--muted);font-size:14px}
+  .btn-row{display:flex;flex-direction:column;gap:11px;align-items:center}
+  .btn{border:none;border-radius:16px;padding:13px 28px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .12s,filter .12s;min-width:240px}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(180deg,#ffe066,#ff9914);color:#3b1c00;box-shadow:0 6px 0 #b85c00,0 12px 24px rgba(255,153,20,.3)}
+  .btn-mint{background:linear-gradient(180deg,#6ef2ad,#1dbb6e);color:#04331b;box-shadow:0 6px 0 #107845}
+  .btn-ghost{background:rgba(255,255,255,.1);color:var(--text);border:1px solid var(--line);font-weight:600;min-width:auto;padding:8px 14px;font-size:13px;border-radius:12px}
+  .mini-meta{margin-top:16px;font-size:12px;color:#9eb0dc;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+
+  /* Map Screen */
+  .map-wrap{max-width:720px;width:100%;max-height:92vh;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+  .map-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .map-head h2{margin:0;font-size:21px;color:var(--gold)}
+  .level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px;overflow-y:auto;padding:4px}
+  .lvl-card{background:linear-gradient(180deg,rgba(47,63,122,.9),rgba(29,39,82,.95));border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 10px;text-align:center;cursor:pointer;transition:transform .14s,border-color .14s}
+  .lvl-card:hover:not(.locked){transform:translateY(-3px);border-color:var(--gold)}
+  .lvl-card.locked{opacity:.48;cursor:not-allowed;filter:grayscale(.6)}
+  .lvl-card.endless{background:linear-gradient(180deg,#5b287a,#32154d);border-color:rgba(255,120,180,.55)}
+  .lvl-num{font-size:22px;font-weight:900;color:var(--gold)}
+  .lvl-name{font-size:13px;font-weight:700;margin:4px 0 4px}
+  .lvl-stars{font-size:14px;letter-spacing:2px;color:#ffd447}
+
+  /* Play Screen */
+  .play-layout{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:560px;height:100%;justify-content:center}
+  .hud-top{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:8px 12px}
+  .hud-moves{background:linear-gradient(180deg,#ff7b9c,#d92b5a);border-radius:12px;padding:5px 12px;text-align:center;min-width:68px;box-shadow:0 3px 10px rgba(217,43,90,.4)}
+  .hud-moves small{display:block;font-size:10px;opacity:.9}
+  .hud-moves b{font-size:22px;line-height:1.1}
+  .hud-goals{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .goal-pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:4px 9px;font-size:13px;font-weight:700}
+  .goal-pill.done{background:rgba(76,230,153,.22);border-color:var(--mint);color:#a6ffd0}
+  .goal-pill img{width:22px;height:22px;object-fit:contain}
+  .hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .score-box{font-size:13px;font-weight:800;color:var(--gold)}
+  .star-bar{width:110px;height:8px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;position:relative}
+  .star-fill{height:100%;background:linear-gradient(90deg,#ffe066,#ff8811);width:0%;transition:width .25s}
+
+  .hud-sub{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);padding:0 4px}
+  .mascot-mini{display:flex;align-items:center;gap:7px}
+  .mascot-mini img{width:34px;height:34px;object-fit:contain}
+
+  .board-wrap{position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(25,36,78,.92),rgba(16,22,49,.96));border:3px solid rgba(255,212,71,.42);border-radius:18px;padding:7px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  canvas#boardCanvas{display:block;border-radius:12px;touch-action:none;cursor:pointer}
+  .tip-banner{position:absolute;left:12px;right:12px;top:12px;background:rgba(15,22,48,.92);border:1.5px solid var(--gold);border-radius:12px;padding:8px 12px;font-size:12.5px;color:#fff2bd;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
+  .tip-banner.show{opacity:1}
+
+  .booster-bar{width:100%;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .booster-btn{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);color:var(--text);border-radius:13px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;transition:all .14s}
+  .booster-btn:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
+  .booster-btn.armed{background:rgba(255,154,46,.28);border-color:var(--gold);box-shadow:0 0 16px rgba(255,212,71,.35)}
+  .booster-btn:disabled{opacity:.42;cursor:not-allowed}
+  .booster-cnt{background:var(--gold);color:#2c1400;border-radius:99px;padding:1px 7px;font-size:11.5px;font-weight:900}
+
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(6,10,24,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal-card{max-width:400px;width:100%;background:linear-gradient(180deg,#24346b,#151e42);border:2px solid var(--gold);border-radius:22px;padding:24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .modal-card h2{margin:0 0 8px;font-size:26px;color:var(--gold)}
+  .modal-stars{font-size:34px;letter-spacing:6px;margin:6px 0 10px}
+  .modal-card p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.6}
+  .modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .modal-actions .btn{min-width:130px;padding:10px 18px;font-size:14.5px}
+</style>
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<section id="scrTitle" class="screen active">
+  <div class="title-card">
+    <div class="mascot-stage">
+      <img id="titleMascot" class="mascot-img" src="./游戏美术与音频/assets/image/tiles/tile_kungfu.png" alt="奶龙">
+    </div>
+    <h1 class="game-title">奶龙消消乐</h1>
+    <p class="game-sub">仿开心消消乐 10 关主线 + 无尽狂欢模式 · HTML5 网页可玩移植版</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnStartMap">▶ 开始冒险（10 关主线）</button>
+      <button class="btn btn-mint" id="btnStartEndless">🔥 无尽狂欢高分模式</button>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="btn-ghost" id="btnSoundTitle">🔊 音乐/音效：开</button>
+        <button class="btn-ghost" onclick="window.open('./双击查看美术与音效展示.html','_blank')">🎨 美术与架构</button>
+      </div>
+    </div>
+    <div class="mini-meta">
+      <span>✨ 4连直线 / L·T型炸弹 / 5连魔力鸟</span>
+      <span>❄️ 薄厚冰块 &amp; 曲奇木箱斜滑</span>
+      <span>🎵 内置原版 BGM &amp; 奶龙音效</span>
+    </div>
+  </div>
+</section>
+
+<!-- LEVEL MAP SCREEN -->
+<section id="scrMap" class="screen">
+  <div class="map-wrap">
+    <div class="map-head">
+      <h2>🗺️ 奶龙村关卡地图</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-ghost" id="btnUnlockAll">🔓 面试官模式：解锁全10关</button>
+        <button class="btn-ghost" id="btnBackTitle">← 返回主页</button>
+      </div>
+    </div>
+    <div id="levelGrid" class="level-grid"></div>
+  </div>
+</section>
+
+<!-- PLAY SCREEN -->
+<section id="scrPlay" class="screen">
+  <div class="play-layout">
+    <div class="hud-top">
+      <div class="hud-moves">
+        <small>剩余步数</small>
+        <b id="hudMoves">20</b>
+      </div>
+      <div id="hudGoals" class="hud-goals"></div>
+      <div class="hud-right">
+        <div class="score-box">分数 <span id="hudScore">0</span></div>
+        <div class="star-bar"><div id="hudStarFill" class="star-fill"></div></div>
+        <div id="hudStarIcons" style="font-size:12px;letter-spacing:2px;color:#ffd447">☆☆☆</div>
+      </div>
+    </div>
+
+    <div class="hud-sub">
+      <div class="mascot-mini">
+        <img id="playMascot" src="./游戏美术与音频/assets/image/tiles/tile_peace.png" alt="奶龙">
+        <span id="hudLevelTitle">第 1 关 · 初遇奶龙村</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn-ghost" id="btnHint" style="padding:5px 10px">💡 提示</button>
+        <button class="btn-ghost" id="btnSoundPlay" style="padding:5px 10px">🔊</button>
+        <button class="btn-ghost" id="btnRestart" style="padding:5px 10px">↻ 重开</button>
+        <button class="btn-ghost" id="btnExitMap" style="padding:5px 10px">🗺️ 选关</button>
+      </div>
+    </div>
+
+    <div class="board-wrap" id="boardWrap">
+      <canvas id="boardCanvas" width="480" height="480"></canvas>
+      <div id="tipBanner" class="tip-banner"></div>
+    </div>
+
+    <div class="booster-bar">
+      <button class="booster-btn" id="bHammer">🔨 小锤子 <span class="booster-cnt" id="cHammer">3</span></button>
+      <button class="booster-btn" id="bShuffle">🔀 换位洗牌 <span class="booster-cnt" id="cShuffle">2</span></button>
+      <button class="booster-btn" id="bMoves">➕ 加 5 步 <span class="booster-cnt" id="cMoves">2</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- RESULT MODAL -->
+<div id="resultModal" class="modal-bg">
+  <div class="modal-card">
+    <h2 id="modalTitle">过关啦！</h2>
+    <div id="modalStars" class="modal-stars">★★★</div>
+    <p id="modalBody"></p>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const ROWS = 8, COLS = 8;
+  const SP_NONE = 0, SP_ROW = 1, SP_COL = 2, SP_BOMB = 3, SP_RAINBOW = 4;
+  const ASSET_BASE = './游戏美术与音频/assets/';
+
+  const TILES = [
+    null,
+    { id: 1, name: '比耶奶龙', img: ASSET_BASE + 'image/tiles/tile_peace.png',  top: '#ff7692', bot: '#e42a52', border: '#ffd7e0', part: '#ff5c80' },
+    { id: 2, name: '呆滞奶龙', img: ASSET_BASE + 'image/tiles/tile_stare.png',  top: '#ffe05c', bot: '#eb9808', border: '#fff8c8', part: '#ffd638' },
+    { id: 3, name: '大佬奶龙', img: ASSET_BASE + 'image/tiles/tile_boss.png',   top: '#bc80ff', bot: '#7838d6', border: '#ecd8ff', part: '#b476ff' },
+    { id: 4, name: '沉思奶龙', img: ASSET_BASE + 'image/tiles/tile_think.png',  top: '#60d4ff', bot: '#1686e8', border: '#d6f6ff', part: '#4cceff' },
+    { id: 5, name: '功夫奶龙', img: ASSET_BASE + 'image/tiles/tile_kungfu.png', top: '#68ee94', bot: '#18ae56', border: '#d8ffe4', part: '#4ae684' },
+    { id: 6, name: '摸肚奶龙', img: ASSET_BASE + 'image/tiles/tile_belly.png',  top: '#ffb05c', bot: '#e86614', border: '#ffeace', part: '#ff983e' },
+  ];
+
+  const COMBO_BANNERS = [
+    { min: 2, text: 'Good!', sub: '奶龙连消!', color: '#54e47a' },
+    { min: 3, text: 'Great!', sub: '太棒啦!', color: '#3ec6ff' },
+    { min: 4, text: 'Amazing!', sub: '呜呼呼!', color: '#ffc02a' },
+    { min: 5, text: 'Unbelievable!', sub: '奶龙大爆发!', color: '#ff5692' },
+  ];
+
+  // Exact 10 levels + Endless from Levels.lua
+  const LEVELS = [
+    {
+      id: 1, title: '初遇奶龙村', subtitle: '收集比耶奶龙与呆滞奶龙',
+      tip: '拖动或点击交换相邻奶龙：4连=直线特效，L/T型=炸弹，5连=魔力奶龙球！',
+      moves: 20, tileCount: 5, starScores: [2200, 4500, 7500],
+      goals: [{ kind: 'collect', tileType: 1, count: 12 }, { kind: 'collect', tileType: 2, count: 12 }]
+    },
+    {
+      id: 2, title: '薄冰初融', subtitle: '在冰块上消除，融化全部薄冰！',
+      tip: '新机制·薄冰：带雪花冰框的格子就是薄冰，在其上消除即可融化！',
+      moves: 22, tileCount: 5, starScores: [3800, 7200, 11500],
+      goals: [{ kind: 'ice', count: 0 }],
+      iceMap: ['........','..1111..','.111111.','.11..11.','.11..11.','.111111.','..1111..','........']
+    },
+    {
+      id: 3, title: '奶龙大收集', subtitle: '收集大佬、沉思与功夫奶龙',
+      moves: 22, tileCount: 5, starScores: [4200, 8000, 12500],
+      goals: [{ kind: 'collect', tileType: 3, count: 15 }, { kind: 'collect', tileType: 4, count: 15 }, { kind: 'collect', tileType: 5, count: 15 }]
+    },
+    {
+      id: 4, title: '双层冰晶阵', subtitle: '厚冰块需要消除两次才能敲碎！',
+      tip: '新机制·厚冰：带「2」角标的是双层厚冰，消1次变薄冰，再消1次彻底碎裂！',
+      moves: 24, tileCount: 5, starScores: [5500, 9800, 15000],
+      goals: [{ kind: 'ice', count: 0 }],
+      iceMap: ['........','.11..11.','.122221.','..2112..','..2112..','.122221.','.11..11.','........']
+    },
+    {
+      id: 5, title: '曲奇围城', subtitle: '在木箱旁消除，打破曲奇障碍！',
+      tip: '新机制·曲奇木箱：在木箱相邻格消除或用特效轰炸即可敲碎，棋子会自动斜滑补位！',
+      moves: 25, tileCount: 5, starScores: [5800, 10200, 15800],
+      goals: [{ kind: 'crate', count: 0 }, { kind: 'collect', tileType: 1, count: 16 }],
+      crateMap: ['........','........','..1111..','..1..1..','..1..1..','..1111..','........','........']
+    },
+    {
+      id: 6, title: '六龙齐聚', subtitle: '摸肚奶龙加入！试试特效组合技',
+      tip: '新伙伴·摸肚奶龙登场！两个特效相邻交换还能触发超级组合技！',
+      moves: 26, tileCount: 6, starScores: [6200, 11000, 17000],
+      goals: [{ kind: 'collect', tileType: 6, count: 18 }, { kind: 'collect', tileType: 2, count: 18 }, { kind: 'score', count: 6200 }]
+    },
+    {
+      id: 7, title: '冰心十字', subtitle: '善用直线特效和炸弹打通十字通道',
+      moves: 26, tileCount: 6, starScores: [7500, 13000, 20000],
+      goals: [{ kind: 'ice', count: 0 }, { kind: 'crate', count: 0 }],
+      iceMap: ['...11...','...11...','..1221..','11222211','11222211','..1221..','...11...','...11...'],
+      crateMap: ['........','.1....1.','........','........','........','........','.1....1.','........']
+    },
+    {
+      id: 8, title: '加固曲奇屋', subtitle: '双层加固木箱，用炸弹一网打尽！',
+      moves: 28, tileCount: 6, starScores: [8000, 14000, 21500],
+      goals: [{ kind: 'crate', count: 0 }, { kind: 'collect', tileType: 3, count: 20 }],
+      crateMap: ['........','..1..1..','.12..21.','........','........','.12..21.','..1..1..','........']
+    },
+    {
+      id: 9, title: '极寒冰雪城', subtitle: '清除全盘冰晶，释放奶龙能量！',
+      moves: 28, tileCount: 6, starScores: [9500, 16500, 25000],
+      goals: [{ kind: 'ice', count: 0 }, { kind: 'collect', tileType: 5, count: 20 }],
+      iceMap: ['.111111.','12111121','11222211','11211211','11211211','11222211','12111121','.111111.']
+    },
+    {
+      id: 10, title: '奶龙大联欢', subtitle: '终极挑战：冰块 + 曲奇 + 全员收集',
+      moves: 30, tileCount: 6, starScores: [11000, 19000, 29000],
+      goals: [{ kind: 'ice', count: 0 }, { kind: 'crate', count: 0 }, { kind: 'collect', tileType: 1, count: 22 }],
+      iceMap: ['11....11','121..121','.122221.','..2112..','..2112..','.122221.','121..121','11....11'],
+      crateMap: ['........','........','...11...','..1..1..','..1..1..','...11...','........','........']
+    }
+  ];
+
+  function makeEndless() {
+    return {
+      id: 0, isEndless: true, title: '无尽狂欢', subtitle: '不断突破波次目标，每次升级 +8 步！',
+      tip: '无尽模式：每次达到波次目标分数立即升级并奖励 +8 步！',
+      moves: 24, tileCount: 6, starScores: [4000, 10000, 20000],
+      goals: [{ kind: 'score', count: 3500 }]
+    };
+  }
+
+  // Save persistence
+  const SAVE_KEY = 'nailong-match3-web-v1';
+  let save = { unlocked: 1, stars: {}, bestEndless: 0, sound: true };
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (raw) save = { ...save, ...raw };
+  } catch {}
+  function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
+
+  // Preload Images
+  const imgs = {};
+  for (let i = 1; i <= 6; i++) {
+    const im = new Image(); im.src = TILES[i].img; imgs[i] = im;
+  }
+  const kungfuL = new Image(); kungfuL.src = ASSET_BASE + 'image/tiles/tile_kungfu_l.png';
+
+  // Audio Manager using real MP3 assets
+  const bgm = new Audio(ASSET_BASE + 'audio/nailong_bgm.mp3');
+  bgm.loop = true; bgm.volume = 0.36;
+  const sfxSrc = {
+    ding1: ASSET_BASE + 'audio/match_ding1.mp3',
+    ding2: ASSET_BASE + 'audio/match_ding2.mp3',
+    ding3: ASSET_BASE + 'audio/match_ding3.mp3',
+    laugh: ASSET_BASE + 'audio/match_laugh.mp3',
+    woohoo: ASSET_BASE + 'audio/match_woohoo.mp3',
+    victory: ASSET_BASE + 'audio/victory_laugh.mp3'
+  };
+  function playSfx(name) {
+    if (!save.sound || !sfxSrc[name]) return;
+    try {
+      const a = new Audio(sfxSrc[name]);
+      a.volume = 0.65;
+      a.play().catch(() => {});
+    } catch {}
+  }
+  function syncBgm() {
+    const label = save.sound ? '🔊 音乐/音效：开' : '🔇 音乐/音效：关';
+    document.getElementById('btnSoundTitle').textContent = label;
+    document.getElementById('btnSoundPlay').textContent = save.sound ? '🔊' : '🔇';
+    if (save.sound) bgm.play().catch(() => {});
+    else bgm.pause();
+  }
+  function toggleSound() { save.sound = !save.sound; persist(); syncBgm(); }
+
+  // Dancing Tai-Chi Mascot on title
+  let mascotFlip = false;
+  setInterval(() => {
+    mascotFlip = !mascotFlip;
+    const m = document.getElementById('titleMascot');
+    if (m) m.src = mascotFlip ? ASSET_BASE + 'image/tiles/tile_kungfu_l.png' : ASSET_BASE + 'image/tiles/tile_kungfu.png';
+  }, 550);
+
+  // Screens
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'scrMap') renderMap();
+    if (id === 'scrPlay') resizeCanvas();
+  }
+
+  function renderMap() {
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = '';
+    LEVELS.forEach(lvl => {
+      const locked = lvl.id > save.unlocked;
+      const st = save.stars[lvl.id] || 0;
+      const card = document.createElement('div');
+      card.className = 'lvl-card' + (locked ? ' locked' : '');
+      card.innerHTML = `<div class="lvl-num">${locked ? '🔒' : lvl.id}</div>
+        <div class="lvl-name">${lvl.title}</div>
+        <div class="lvl-stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>`;
+      if (!locked) card.onclick = () => startLevel(lvl.id);
+      grid.appendChild(card);
+    });
+    const endCard = document.createElement('div');
+    endCard.className = 'lvl-card endless';
+    endCard.innerHTML = `<div class="lvl-num">∞</div><div class="lvl-name">无尽狂欢</div>
+      <div style="font-size:11.5px;color:#ffd8ec">最高 ${save.bestEndless}</div>`;
+    endCard.onclick = () => startLevel(0);
+    grid.appendChild(endCard);
+  }
+
+  // Board State
+  const canvas = document.getElementById('boardCanvas');
+  const ctx = canvas.getContext('2d');
+  let cellSize = 58;
+  let state = null;
+  let dragStart = null;
+  let particles = [];
+  let floatTexts = [];
+  let beams = [];
+  let shakeTime = 0;
+
+  function parseGrid(mapRows) {
+    const g = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    if (!mapRows) return g;
+    for (let r = 0; r < ROWS; r++) {
+      const row = mapRows[r] || '';
+      for (let c = 0; c < COLS; c++) {
+        const n = parseInt(row[c], 10);
+        if (!isNaN(n)) g[r][c] = n;
+      }
+    }
+    return g;
+  }
+
+  function buildGoals(def, ice, crate) {
+    let iceTotal = 0, crateTotal = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (ice[r][c] > 0) iceTotal++;
+      if (crate[r][c] > 0) crateTotal++;
+    }
+    return def.goals.map(g => ({
+      kind: g.kind,
+      tileType: g.tileType || 0,
+      target: g.kind === 'ice' ? iceTotal : (g.kind === 'crate' ? crateTotal : g.count),
+      current: 0
+    })).filter(g => g.target > 0);
+  }
+
+  function makeCell(type, special = SP_NONE, r = 0, c = 0) {
+    return { type, special, x: c, y: r, scale: 1, alpha: 1, vy: 0 };
+  }
+
+  function randType(tileCount) {
+    return 1 + Math.floor(Math.random() * tileCount);
+  }
+
+  function initBoard(def) {
+    const ice = parseGrid(def.iceMap);
+    const crate = parseGrid(def.crateMap);
+    const board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (crate[r][c] > 0) continue;
+        let t;
+        for (let tries = 0; tries < 25; tries++) {
+          t = randType(def.tileCount);
+          const hMatch = c >= 2 && board[r][c - 1]?.type === t && board[r][c - 2]?.type === t;
+          const vMatch = r >= 2 && board[r - 1][c]?.type === t && board[r - 2][c]?.type === t;
+          if (!hMatch && !vMatch) break;
+        }
+        board[r][c] = makeCell(t, SP_NONE, r, c);
+      }
+    }
+    return { board, ice, crate };
+  }
+
+  function startLevel(id) {
+    if (save.sound) bgm.play().catch(() => {});
+    const def = id === 0 ? makeEndless() : LEVELS.find(l => l.id === id) || LEVELS[0];
+    const { board, ice, crate } = initBoard(def);
+    state = {
+      def, board, ice, crate,
+      goals: buildGoals(def, ice, crate),
+      moves: def.moves, score: 0, wave: 1,
+      boosters: { hammer: 3, shuffle: 2, extraMoves: 2 },
+      hammerArmed: false, selected: null, busy: false, ended: false,
+      combo: 0, idleTime: 0, hintPair: null,
+      swapAnim: null, clearSet: null, clearTimer: 0
+    };
+    ensurePlayableBoard();
+    particles = []; floatTexts = []; beams = [];
+    document.getElementById('resultModal').classList.remove('open');
+    document.getElementById('hudLevelTitle').textContent = def.isEndless ? `无尽狂欢 · 第 1 波` : `第 ${def.id} 关 · ${def.title}`;
+    showTip(def.tip || def.subtitle);
+    updateHud();
+    showScreen('scrPlay');
+  }
+
+  let tipTimer = null;
+  function showTip(msg) {
+    const el = document.getElementById('tipBanner');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => el.classList.remove('show'), 4600);
+  }
+
+  function updateHud() {
+    if (!state) return;
+    document.getElementById('hudMoves').textContent = state.moves;
+    document.getElementById('hudScore').textContent = state.score;
+    const s3 = state.def.starScores[2];
+    document.getElementById('hudStarFill').style.width = Math.min(100, (state.score / s3) * 100) + '%';
+    const stars = getStars();
+    document.getElementById('hudStarIcons').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+    const gWrap = document.getElementById('hudGoals');
+    gWrap.innerHTML = '';
+    state.goals.forEach(g => {
+      const done = g.current >= g.target;
+      const rem = Math.max(0, g.target - g.current);
+      const pill = document.createElement('div');
+      pill.className = 'goal-pill' + (done ? ' done' : '');
+      if (g.kind === 'collect') {
+        pill.innerHTML = `<img src="${TILES[g.tileType].img}" alt=""><span>${done ? '✓' : rem}</span>`;
+      } else if (g.kind === 'ice') {
+        pill.innerHTML = `<span>❄️ 冰块 ${done ? '✓' : rem}</span>`;
+      } else if (g.kind === 'crate') {
+        pill.innerHTML = `<span>🍪 木箱 ${done ? '✓' : rem}</span>`;
+      } else {
+        pill.innerHTML = `<span>⭐ 目标 ${done ? '✓' : g.target}</span>`;
+      }
+      gWrap.appendChild(pill);
+    });
+
+    document.getElementById('cHammer').textContent = state.boosters.hammer;
+    document.getElementById('cShuffle').textContent = state.boosters.shuffle;
+    document.getElementById('cMoves').textContent = state.boosters.extraMoves;
+    document.getElementById('bHammer').disabled = state.boosters.hammer <= 0 || state.busy || state.ended;
+    document.getElementById('bShuffle').disabled = state.boosters.shuffle <= 0 || state.busy || state.ended;
+    document.getElementById('bMoves').disabled = state.boosters.extraMoves <= 0 || state.busy || state.ended;
+    document.getElementById('bHammer').classList.toggle('armed', state.hammerArmed);
+  }
+
+  function getStars() {
+    if (!state) return 0;
+    const [s1, s2, s3] = state.def.starScores;
+    if (state.score >= s3) return 3;
+    if (state.score >= s2) return 2;
+    if (state.score >= s1) return 1;
+    return 0;
+  }
+
+  function resizeCanvas() {
+    const vh = window.innerHeight - 200;
+    const vw = Math.min(window.innerWidth - 36, 510);
+    const sz = Math.max(280, Math.min(vh, vw, 496));
+    cellSize = Math.floor(sz / COLS);
+    const side = cellSize * COLS;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = side + 'px';
+    canvas.style.height = side + 'px';
+    canvas.width = side * dpr;
+    canvas.height = side * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', () => {
+    if (document.getElementById('scrPlay').classList.contains('active')) resizeCanvas();
+  });
+
+  // Match Detection (horizontal & vertical runs -> merged clusters -> special creation)
+  function findMatchClusters(board) {
+    const hRuns = [], vRuns = [];
+    for (let r = 0; r < ROWS; r++) {
+      let c = 0;
+      while (c < COLS) {
+        const cell = board[r][c];
+        if (!cell || cell.special === SP_RAINBOW) { c++; continue; }
+        let end = c + 1;
+        while (end < COLS && board[r][end] && board[r][end].special !== SP_RAINBOW && board[r][end].type === cell.type) end++;
+        if (end - c >= 3) {
+          const pts = [];
+          for (let k = c; k < end; k++) pts.push({ r, c: k });
+          hRuns.push({ type: cell.type, dir: 'h', pts });
+        }
+        c = end;
+      }
+    }
+    for (let c = 0; c < COLS; c++) {
+      let r = 0;
+      while (r < ROWS) {
+        const cell = board[r][c];
+        if (!cell || cell.special === SP_RAINBOW) { r++; continue; }
+        let end = r + 1;
+        while (end < ROWS && board[end][c] && board[end][c].special !== SP_RAINBOW && board[end][c].type === cell.type) end++;
+        if (end - r >= 3) {
+          const pts = [];
+          for (let k = r; k < end; k++) pts.push({ r: k, c });
+          vRuns.push({ type: cell.type, dir: 'v', pts });
+        }
+        r = end;
+      }
+    }
+    // Merge overlapping runs of same type
+    const all = [...hRuns, ...vRuns];
+    const used = Array(all.length).fill(false);
+    const clusters = [];
+    for (let i = 0; i < all.length; i++) {
+      if (used[i]) continue;
+      used[i] = true;
+      const group = [all[i]];
+      const keySet = new Set(all[i].pts.map(p => p.r + ',' + p.c));
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (let j = 0; j < all.length; j++) {
+          if (used[j] || all[j].type !== all[i].type) continue;
+          if (all[j].pts.some(p => keySet.has(p.r + ',' + p.c))) {
+            used[j] = true;
+            group.push(all[j]);
+            all[j].pts.forEach(p => keySet.add(p.r + ',' + p.c));
+            changed = true;
+          }
+        }
+      }
+      const pts = [...keySet].map(k => { const [r, c] = k.split(',').map(Number); return { r, c }; });
+      const maxH = Math.max(0, ...group.filter(x => x.dir === 'h').map(x => x.pts.length));
+      const maxV = Math.max(0, ...group.filter(x => x.dir === 'v').map(x => x.pts.length));
+      let special = SP_NONE;
+      if (maxH >= 5 || maxV >= 5) special = SP_RAINBOW;
+      else if (maxH >= 3 && maxV >= 3) special = SP_BOMB;
+      else if (maxH === 4) special = SP_COL;
+      else if (maxV === 4) special = SP_ROW;
+      clusters.push({ type: all[i].type, pts, special });
+    }
+    return clusters;
+  }
+
+  function findHintMove() {
+    const b = state.board;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!b[r][c]) continue;
+        const dirs = [[0, 1], [1, 0]];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= ROWS || nc >= COLS || !b[nr][nc]) continue;
+          // Special + Special or Rainbow + Any is always valid!
+          if (b[r][c].special === SP_RAINBOW || b[nr][nc].special === SP_RAINBOW || (b[r][c].special > 0 && b[nr][nc].special > 0)) {
+            return [{ r, c }, { r: nr, c: nc }];
+          }
+          [b[r][c], b[nr][nc]] = [b[nr][nc], b[r][c]];
+          const has = findMatchClusters(b).length > 0;
+          [b[r][c], b[nr][nc]] = [b[nr][nc], b[r][c]];
+          if (has) return [{ r, c }, { r: nr, c: nc }];
+        }
+      }
+    }
+    return null;
+  }
+
+  function ensurePlayableBoard() {
+    if (findHintMove()) return;
+    shuffleBoard(false);
+  }
+
+  function shuffleBoard(spendBooster) {
+    const coords = [], items = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (state.board[r][c] && state.crate[r][c] === 0) {
+        coords.push([r, c]);
+        items.push(state.board[r][c]);
+      }
+    }
+    for (let attempt = 0; attempt < 25; attempt++) {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      coords.forEach(([r, c], idx) => {
+        state.board[r][c] = items[idx];
+        items[idx].x = c; items[idx].y = r;
+      });
+      if (findMatchClusters(state.board).length === 0 && findHintMove()) break;
+    }
+    if (spendBooster) {
+      state.boosters.shuffle--;
+      playSfx('woohoo');
+      showTip('已重新洗牌，发现新机会！');
+      updateHud();
+    }
+  }
+
+  // Particles & FX
+  function spawnBurst(c, r, color, count = 10) {
+    const px = (c + 0.5) * cellSize, py = (r + 0.5) * cellSize;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 60 + Math.random() * 140;
+      particles.push({ x: px, y: py, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 35, r: 3 + Math.random() * 4, color, life: 0.42 + Math.random() * 0.25, max: 0.65 });
+    }
+  }
+  function addFloat(text, x, y, color = '#ffe066', size = 20) {
+    floatTexts.push({ text, x, y, color, size, life: 0.95, max: 0.95 });
+  }
+  function addBeam(dir, index, color = '#70e8ff') {
+    beams.push({ dir, index, color, life: 0.3, max: 0.3 });
+    shakeTime = Math.max(shakeTime, 0.16);
+  }
+
+  function recordGoal(kind, tileType = 0, delta = 1) {
+    state.goals.forEach(g => {
+      if (g.kind === kind && (kind !== 'collect' || g.tileType === tileType)) {
+        g.current = Math.min(g.target, g.current + delta);
+      }
+    });
+  }
+
+  function addScore(pts) {
+    state.score += pts;
+    state.goals.forEach(g => { if (g.kind === 'score') g.current = state.score; });
+  }
+
+  function damageIce(r, c) {
+    if (state.ice[r][c] > 0) {
+      state.ice[r][c]--;
+      addScore(80);
+      spawnBurst(c, r, '#b8f3ff', 9);
+      if (state.ice[r][c] === 0) recordGoal('ice', 0, 1);
+    }
+  }
+
+  function damageCrate(r, c) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+    if (state.crate[r][c] > 0) {
+      state.crate[r][c]--;
+      addScore(100);
+      spawnBurst(c, r, '#e6a55c', 12);
+      if (state.crate[r][c] === 0) recordGoal('crate', 0, 1);
+    }
+  }
+
+  // Trigger clears with chain reactions of specials!
+  function expandClears(initialCoords, crateSplash = true) {
+    const toClear = new Map();
+    const queue = [];
+    function enqueue(r, c) {
+      if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+      const key = r + ',' + c;
+      if (toClear.has(key)) return;
+      toClear.set(key, { r, c });
+      queue.push({ r, c });
+    }
+    initialCoords.forEach(p => enqueue(p.r, p.c));
+
+    while (queue.length) {
+      const { r, c } = queue.shift();
+      const cell = state.board[r][c];
+      if (!cell) continue;
+      if (cell.special === SP_ROW) {
+        addBeam('row', r, TILES[cell.type]?.part || '#ffe066');
+        addScore(60);
+        for (let cc = 0; cc < COLS; cc++) {
+          if (state.crate[r][cc] > 0) damageCrate(r, cc);
+          else enqueue(r, cc);
+        }
+      } else if (cell.special === SP_COL) {
+        addBeam('col', c, TILES[cell.type]?.part || '#ffe066');
+        addScore(60);
+        for (let rr = 0; rr < ROWS; rr++) {
+          if (state.crate[rr][c] > 0) damageCrate(rr, c);
+          else enqueue(rr, c);
+        }
+      } else if (cell.special === SP_BOMB) {
+        addScore(90); shakeTime = Math.max(shakeTime, 0.22);
+        spawnBurst(c, r, '#ff983e', 20);
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+            if (state.crate[nr][nc] > 0) damageCrate(nr, nc);
+            else enqueue(nr, nc);
+          }
+        }
+      } else if (cell.special === SP_RAINBOW) {
+        const targetType = 1 + Math.floor(Math.random() * state.def.tileCount);
+        for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++) {
+          if (state.board[rr][cc]?.type === targetType) enqueue(rr, cc);
+        }
+      }
+    }
+
+    if (crateSplash) {
+      const hitCrates = new Set();
+      toClear.forEach(({ r, c }) => {
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && state.crate[nr][nc] > 0) {
+            hitCrates.add(nr + ',' + nc);
+          }
+        });
+      });
+      hitCrates.forEach(k => { const [r, c] = k.split(',').map(Number); damageCrate(r, c); });
+    }
+    return [...toClear.values()];
+  }
+
+  async function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+  async function applyGravityAndRefill() {
+    let moved = true;
+    while (moved) {
+      moved = false;
+      // Straight drop
+      for (let c = 0; c < COLS; c++) {
+        for (let r = ROWS - 1; r >= 0; r--) {
+          if (!state.board[r][c] && state.crate[r][c] === 0) {
+            // Find above in same column without crossing crate
+            for (let rr = r - 1; rr >= 0; rr--) {
+              if (state.crate[rr][c] > 0) break;
+              if (state.board[rr][c]) {
+                state.board[r][c] = state.board[rr][c];
+                state.board[rr][c] = null;
+                moved = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+      // Spawn new tiles at top row where open
+      for (let c = 0; c < COLS; c++) {
+        if (!state.board[0][c] && state.crate[0][c] === 0) {
+          const cell = makeCell(randType(state.def.tileCount), SP_NONE, -1.2, c);
+          state.board[0][c] = cell;
+          moved = true;
+        }
+      }
+      // Diagonal slide around crates!
+      if (!moved) {
+        for (let r = ROWS - 1; r >= 1; r--) {
+          for (let c = 0; c < COLS; c++) {
+            if (!state.board[r][c] && state.crate[r][c] === 0) {
+              const sides = Math.random() < 0.5 ? [-1, 1] : [1, -1];
+              for (const dc of sides) {
+                const nc = c + dc;
+                if (nc >= 0 && nc < COLS && state.board[r - 1][nc] && state.crate[r - 1][nc] === 0) {
+                  state.board[r][c] = state.board[r - 1][nc];
+                  state.board[r - 1][nc] = null;
+                  moved = true;
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    await sleep(230);
+  }
+
+  async function resolveBoard(pivotA = null, pivotB = null) {
+    while (true) {
+      const clusters = findMatchClusters(state.board);
+      if (clusters.length === 0) break;
+      state.combo++;
+      if (state.combo === 1) playSfx('ding1');
+      else if (state.combo === 2) playSfx('ding2');
+      else { playSfx('ding3'); if (state.combo >= 4) playSfx('woohoo'); else playSfx('laugh'); }
+
+      const banner = [...COMBO_BANNERS].reverse().find(b => state.combo >= b.min);
+      if (banner) {
+        addFloat(`${banner.text} ${banner.sub}`, canvas.clientWidth / 2, canvas.clientHeight * 0.42, banner.color, 26);
+        document.getElementById('playMascot').src = state.combo >= 4 ? ASSET_BASE + 'image/tiles/tile_boss.png' : ASSET_BASE + 'image/tiles/tile_kungfu.png';
+      }
+
+      const spawnSpecials = [];
+      const rawCoords = [];
+      clusters.forEach(cl => {
+        cl.pts.forEach(p => rawCoords.push(p));
+        if (cl.special !== SP_NONE) {
+          // Pick pivot cell if inside cluster
+          let pos = cl.pts.find(p => (pivotA && p.r === pivotA.r && p.c === pivotA.c) || (pivotB && p.r === pivotB.r && p.c === pivotB.c));
+          if (!pos) pos = cl.pts[Math.floor(cl.pts.length / 2)];
+          spawnSpecials.push({ r: pos.r, c: pos.c, type: cl.type, special: cl.special });
+          addScore(120);
+        }
+      });
+      pivotA = pivotB = null;
+
+      const fullClear = expandClears(rawCoords, true);
+      const mult = 1 + (state.combo - 1) * 0.25;
+      fullClear.forEach(({ r, c }) => {
+        const cell = state.board[r][c];
+        if (cell) {
+          recordGoal('collect', cell.type, 1);
+          addScore(Math.round(30 * mult));
+          spawnBurst(c, r, TILES[cell.type]?.part || '#fff', 7);
+          state.board[r][c] = null;
+        }
+        damageIce(r, c);
+      });
+      spawnSpecials.forEach(sp => {
+        state.board[sp.r][sp.c] = makeCell(sp.type, sp.special, sp.r, sp.c);
+        spawnBurst(sp.c, sp.r, '#fff5a8', 14);
+      });
+      updateHud();
+      await sleep(170);
+      await applyGravityAndRefill();
+    }
+  }
+
+  async function trySwap(a, b) {
+    if (state.busy || state.ended) return;
+    if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return;
+    const ca = state.board[a.r][a.c], cb = state.board[b.r][b.c];
+    if (!ca || !cb) return;
+
+    state.busy = true;
+    state.selected = null;
+    state.hintPair = null;
+    state.idleTime = 0;
+    state.combo = 0;
+
+    // Swap in board
+    state.board[a.r][a.c] = cb;
+    state.board[b.r][b.c] = ca;
+    await sleep(165);
+
+    // Check special + special / rainbow combos first!
+    const isSpecialCombo = (ca.special === SP_RAINBOW || cb.special === SP_RAINBOW) || (ca.special > 0 && cb.special > 0);
+    if (isSpecialCombo) {
+      state.moves--;
+      await executeSpecialCombo(a, b, cb, ca); // Note: cb is now at a, ca is at b
+      await applyGravityAndRefill();
+      await resolveBoard();
+      await postMoveCheck();
+      state.busy = false;
+      updateHud();
+      return;
+    }
+
+    const clusters = findMatchClusters(state.board);
+    if (clusters.length === 0) {
+      // Revert swap
+      state.board[a.r][a.c] = ca;
+      state.board[b.r][b.c] = cb;
+      await sleep(165);
+      state.busy = false;
+      return;
+    }
+
+    state.moves--;
+    await resolveBoard(a, b);
+    await postMoveCheck();
+    state.busy = false;
+    updateHud();
+  }
+
+  async function executeSpecialCombo(posA, posB, cellA, cellB) {
+    playSfx('woohoo');
+    shakeTime = 0.28;
+    const coords = [];
+    if (cellA.special === SP_RAINBOW && cellB.special === SP_RAINBOW) {
+      addFloat('🌈 双魔力鸟全屏清场!', canvas.clientWidth / 2, canvas.clientHeight / 2, '#ff6ec7', 26);
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (state.crate[r][c] > 0) damageCrate(r, c);
+        else coords.push({ r, c });
+      }
+    } else if (cellA.special === SP_RAINBOW || cellB.special === SP_RAINBOW) {
+      const other = cellA.special === SP_RAINBOW ? cellB : cellA;
+      const t = other.type;
+      addFloat('🌈 魔力奶龙全色消除!', canvas.clientWidth / 2, canvas.clientHeight * 0.45, '#ffe066', 24);
+      coords.push(posA, posB);
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        const cell = state.board[r][c];
+        if (cell && cell.type === t) {
+          if (other.special > SP_NONE && other.special < SP_RAINBOW) cell.special = other.special;
+          coords.push({ r, c });
+        }
+      }
+    } else if (cellA.special === SP_BOMB && cellB.special === SP_BOMB) {
+      addFloat('💥 超级 5×5 大爆炸!', canvas.clientWidth / 2, canvas.clientHeight * 0.45, '#ff983e', 24);
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        const nr = posB.r + dr, nc = posB.c + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+          if (state.crate[nr][nc] > 0) damageCrate(nr, nc);
+          else coords.push({ r: nr, c: nc });
+        }
+      }
+    } else if ((cellA.special === SP_BOMB || cellB.special === SP_BOMB)) {
+      addFloat('⚡ 巨型三行三列十字爆!', canvas.clientWidth / 2, canvas.clientHeight * 0.45, '#5ce6ff', 24);
+      for (let d = -1; d <= 1; d++) {
+        const rr = posB.r + d, cc = posB.c + d;
+        if (rr >= 0 && rr < ROWS) {
+          addBeam('row', rr, '#ffd447');
+          for (let c = 0; c < COLS; c++) { if (state.crate[rr][c] > 0) damageCrate(rr, c); else coords.push({ r: rr, c }); }
+        }
+        if (cc >= 0 && cc < COLS) {
+          addBeam('col', cc, '#ffd447');
+          for (let r = 0; r < ROWS; r++) { if (state.crate[r][cc] > 0) damageCrate(r, cc); else coords.push({ r, c: cc }); }
+        }
+      }
+    } else {
+      addFloat('⚡ 十字激光全清!', canvas.clientWidth / 2, canvas.clientHeight * 0.45, '#5ce6ff', 24);
+      addBeam('row', posB.r, '#5ce6ff'); addBeam('col', posB.c, '#5ce6ff');
+      for (let c = 0; c < COLS; c++) { if (state.crate[posB.r][c] > 0) damageCrate(posB.r, c); else coords.push({ r: posB.r, c }); }
+      for (let r = 0; r < ROWS; r++) { if (state.crate[r][posB.c] > 0) damageCrate(r, posB.c); else coords.push({ r, c: posB.c }); }
+    }
+
+    const fullClear = expandClears(coords, true);
+    fullClear.forEach(({ r, c }) => {
+      const cell = state.board[r][c];
+      if (cell) {
+        recordGoal('collect', cell.type, 1);
+        addScore(65);
+        spawnBurst(c, r, TILES[cell.type]?.part || '#fff', 9);
+        state.board[r][c] = null;
+      }
+      damageIce(r, c);
+    });
+    updateHud();
+    await sleep(220);
+  }
+
+  async function postMoveCheck() {
+    const allDone = state.goals.every(g => g.current >= g.target);
+    if (allDone) {
+      if (state.def.isEndless) {
+        state.wave++;
+        state.moves += 8;
+        const nextTarget = state.score + 3000 + state.wave * 800;
+        state.goals = [{ kind: 'score', tileType: 0, target: nextTarget, current: state.score }];
+        document.getElementById('hudLevelTitle').textContent = `无尽狂欢 · 第 ${state.wave} 波`;
+        playSfx('victory');
+        addFloat(`🎉 突破波次！+8 步`, canvas.clientWidth / 2, canvas.clientHeight * 0.4, '#6ef2ad', 25);
+        updateHud();
+        ensurePlayableBoard();
+        return;
+      }
+      state.ended = true;
+      // Leftover moves bonus
+      if (state.moves > 0) {
+        const bonus = state.moves * 200;
+        addScore(bonus);
+        addFloat(`剩余步数奖励 +${bonus}`, canvas.clientWidth / 2, canvas.clientHeight * 0.45, '#ffe066', 22);
+        state.moves = 0;
+        updateHud();
+        await sleep(500);
+      }
+      playSfx('victory');
+      const stars = Math.max(1, getStars());
+      save.stars[state.def.id] = Math.max(save.stars[state.def.id] || 0, stars);
+      if (state.def.id >= save.unlocked && state.def.id < LEVELS.length) save.unlocked = state.def.id + 1;
+      persist();
+      showResult(true, stars);
+      return;
+    }
+
+    if (state.moves <= 0) {
+      state.ended = true;
+      if (state.def.isEndless) {
+        save.bestEndless = Math.max(save.bestEndless, state.score);
+        persist();
+        showResult(false, 0, true);
+      } else {
+        showResult(false, 0, false);
+      }
+      return;
+    }
+
+    ensurePlayableBoard();
+  }
+
+  function showResult(win, stars, isEndlessEnd = false) {
+    const modal = document.getElementById('resultModal');
+    const title = document.getElementById('modalTitle');
+    const starEl = document.getElementById('modalStars');
+    const body = document.getElementById('modalBody');
+    const actions = document.getElementById('modalActions');
+    actions.innerHTML = '';
+
+    if (win) {
+      title.textContent = `🎉 第 ${state.def.id} 关通关！`;
+      starEl.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      body.textContent = `最终得分：${state.score} 分！奶龙为你鼓掌～`;
+      if (state.def.id < LEVELS.length) {
+        const bNext = document.createElement('button');
+        bNext.className = 'btn btn-primary';
+        bNext.textContent = `下一关（第 ${state.def.id + 1} 关）`;
+        bNext.onclick = () => startLevel(state.def.id + 1);
+        actions.appendChild(bNext);
+      }
+    } else if (isEndlessEnd) {
+      title.textContent = '🔥 无尽狂欢结算';
+      starEl.textContent = `🏆 第 ${state.wave} 波`;
+      body.textContent = `本次得分：${state.score} 分（历史最高：${save.bestEndless} 分）`;
+    } else {
+      title.textContent = '步数用完啦';
+      starEl.textContent = '💪 差一点点！';
+      body.textContent = `当前得分：${state.score} 分，再试一次或善用道具过关吧！`;
+    }
+    const bRetry = document.createElement('button');
+    bRetry.className = 'btn btn-mint';
+    bRetry.textContent = '↻ 再玩一次';
+    bRetry.onclick = () => startLevel(state.def.id);
+    const bMap = document.createElement('button');
+    bMap.className = 'btn btn-ghost';
+    bMap.textContent = '🗺️ 返回地图';
+    bMap.onclick = () => { modal.classList.remove('open'); showScreen('scrMap'); };
+    actions.append(bRetry, bMap);
+    modal.classList.add('open');
+  }
+
+  // Hammer click
+  async function useHammer(r, c) {
+    if (state.busy || state.ended || state.boosters.hammer <= 0) return;
+    if (!state.board[r][c] && state.crate[r][c] === 0 && state.ice[r][c] === 0) return;
+    state.busy = true;
+    state.hammerArmed = false;
+    state.boosters.hammer--;
+    playSfx('woohoo');
+    shakeTime = 0.18;
+    if (state.crate[r][c] > 0) {
+      damageCrate(r, c);
+    } else {
+      const clear = expandClears([{ r, c }], false);
+      clear.forEach(({ r: rr, c: cc }) => {
+        const cell = state.board[rr][cc];
+        if (cell) {
+          recordGoal('collect', cell.type, 1);
+          addScore(50);
+          spawnBurst(cc, rr, TILES[cell.type]?.part || '#fff', 12);
+          state.board[rr][cc] = null;
+        }
+        damageIce(rr, cc);
+      });
+    }
+    updateHud();
+    await sleep(160);
+    await applyGravityAndRefill();
+    await resolveBoard();
+    await postMoveCheck();
+    state.busy = false;
+    updateHud();
+  }
+
+  // Pointer input (click-swap & swipe-swap)
+  function cellFromPointer(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+    const c = Math.floor(x / cellSize), r = Math.floor(y / cellSize);
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return null;
+    return { r, c, px: x, py: y };
+  }
+
+  canvas.addEventListener('pointerdown', ev => {
+    if (!state || state.busy || state.ended) return;
+    const hit = cellFromPointer(ev);
+    if (!hit) return;
+    if (state.hammerArmed) { useHammer(hit.r, hit.c); return; }
+    if (!state.board[hit.r][hit.c]) return;
+    dragStart = hit;
+    if (state.selected) {
+      if (state.selected.r === hit.r && state.selected.c === hit.c) {
+        state.selected = null;
+      } else if (Math.abs(state.selected.r - hit.r) + Math.abs(state.selected.c - hit.c) === 1) {
+        trySwap(state.selected, hit);
+        dragStart = null;
+      } else {
+        state.selected = { r: hit.r, c: hit.c };
+      }
+    } else {
+      state.selected = { r: hit.r, c: hit.c };
+    }
+  });
+
+  canvas.addEventListener('pointermove', ev => {
+    if (!dragStart || !state || state.busy || state.ended) return;
+    const rect = canvas.getBoundingClientRect();
+    const dx = (ev.clientX - rect.left) - dragStart.px;
+    const dy = (ev.clientY - rect.top) - dragStart.py;
+    if (Math.hypot(dx, dy) > cellSize * 0.34) {
+      const nr = dragStart.r + (Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0);
+      const nc = dragStart.c + (Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0);
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+        trySwap({ r: dragStart.r, c: dragStart.c }, { r: nr, c: nc });
+      }
+      dragStart = null;
+    }
+  });
+  window.addEventListener('pointerup', () => { dragStart = null; });
+
+  // Render Loop
+  let lastT = performance.now();
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    if (state && document.getElementById('scrPlay').classList.contains('active')) {
+      if (!state.busy && !state.ended) {
+        state.idleTime += dt;
+        if (state.idleTime > 4.2 && !state.hintPair) state.hintPair = findHintMove();
+      }
+      // Smoothly interpolate cell positions
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        const cell = state.board[r][c];
+        if (cell) {
+          cell.x += (c - cell.x) * Math.min(1, dt * 16);
+          cell.y += (r - cell.y) * Math.min(1, dt * 16);
+        }
+      }
+
+      const side = cellSize * COLS;
+      ctx.clearRect(0, 0, side, side);
+      ctx.save();
+      if (shakeTime > 0) {
+        shakeTime -= dt;
+        ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+      }
+
+      // Draw checkerboard & ice
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const x = c * cellSize, y = r * cellSize;
+          ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.03)';
+          roundRect(x + 2, y + 2, cellSize - 4, cellSize - 4, 8);
+          ctx.fill();
+
+          const iceLv = state.ice[r][c];
+          if (iceLv > 0) {
+            ctx.fillStyle = iceLv === 2 ? 'rgba(130,225,255,0.44)' : 'rgba(155,232,255,0.24)';
+            ctx.strokeStyle = iceLv === 2 ? '#e0faff' : '#8ce4ff';
+            ctx.lineWidth = iceLv === 2 ? 2.5 : 1.5;
+            roundRect(x + 2, y + 2, cellSize - 4, cellSize - 4, 9);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText(iceLv === 2 ? '❄2' : '❄', x + 5, y + 14);
+          }
+
+          // Cookie crates
+          const cr = state.crate[r][c];
+          if (cr > 0) {
+            const g = ctx.createLinearGradient(x, y, x, y + cellSize);
+            g.addColorStop(0, cr === 2 ? '#b8682c' : '#e09b52');
+            g.addColorStop(1, cr === 2 ? '#6e3410' : '#a65c1e');
+            ctx.fillStyle = g;
+            ctx.strokeStyle = '#ffdfb0';
+            ctx.lineWidth = 2;
+            roundRect(x + 4, y + 4, cellSize - 8, cellSize - 8, 10);
+            ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = 'rgba(70,30,5,0.45)';
+            ctx.beginPath();
+            ctx.moveTo(x + 9, y + 9); ctx.lineTo(x + cellSize - 9, y + cellSize - 9);
+            ctx.moveTo(x + cellSize - 9, y + 9); ctx.lineTo(x + 9, y + cellSize - 9);
+            ctx.stroke();
+            if (cr === 2) {
+              ctx.fillStyle = '#fff5cc'; ctx.font = 'bold 13px sans-serif';
+              ctx.fillText('×2', x + cellSize - 22, y + 18);
+            }
+          }
+        }
+      }
+
+      // Draw Tiles
+      const pulse = 0.5 + 0.5 * Math.sin(now * 0.008);
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = state.board[r][c];
+          if (!cell) continue;
+          const def = TILES[cell.type];
+          const x = cell.x * cellSize, y = cell.y * cellSize;
+          const pad = 4;
+          const isSel = state.selected && state.selected.r === r && state.selected.c === c;
+          const isHint = state.hintPair && state.hintPair.some(p => p.r === r && p.c === c);
+
+          ctx.save();
+          const cx = x + cellSize / 2, cy = y + cellSize / 2;
+          ctx.translate(cx, cy);
+          const sc = isSel ? 1.09 : (isHint ? 1 + pulse * 0.07 : 1);
+          ctx.scale(sc, sc);
+
+          // Candy base
+          const w = cellSize - pad * 2, h = cellSize - pad * 2;
+          const grad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+          if (cell.special === SP_RAINBOW) {
+            grad.addColorStop(0, '#ff6ec7'); grad.addColorStop(0.5, '#ffe066'); grad.addColorStop(1, '#4ce6ff');
+          } else {
+            grad.addColorStop(0, def.top); grad.addColorStop(1, def.bot);
+          }
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = isSel ? '#ffffff' : (isHint ? '#ffe066' : def.border);
+          ctx.lineWidth = isSel ? 3.2 : (isHint ? 2.6 : 1.6);
+          roundRect(-w / 2, -h / 2, w, h, 11);
+          ctx.fill(); ctx.stroke();
+
+          // Special stripes / aura
+          if (cell.special === SP_ROW) {
+            ctx.fillStyle = 'rgba(255,255,255,0.78)';
+            ctx.fillRect(-w / 2 + 4, -3, w - 8, 6);
+          } else if (cell.special === SP_COL) {
+            ctx.fillStyle = 'rgba(255,255,255,0.78)';
+            ctx.fillRect(-3, -h / 2 + 4, 6, h - 8);
+          } else if (cell.special === SP_BOMB) {
+            ctx.strokeStyle = `rgba(255,240,120,${0.6 + pulse * 0.4})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, w * 0.44, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          // Real Nailong Sprite
+          const im = imgs[cell.type];
+          if (im && im.complete && im.naturalWidth > 0) {
+            const imgSz = w * 0.86;
+            ctx.drawImage(im, -imgSz / 2, -imgSz / 2, imgSz, imgSz);
+          }
+          if (cell.special === SP_RAINBOW) {
+            ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('🌈', 0, -h * 0.2);
+          } else if (cell.special === SP_BOMB) {
+            ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('💣', w * 0.28, -h * 0.22);
+          }
+          ctx.restore();
+        }
+      }
+
+      // Beams
+      beams = beams.filter(b => b.life > 0);
+      beams.forEach(b => {
+        b.life -= dt;
+        const a = Math.max(0, b.life / b.max);
+        ctx.save();
+        ctx.globalAlpha = a * 0.85;
+        ctx.fillStyle = b.color;
+        if (b.dir === 'row') ctx.fillRect(0, b.index * cellSize + cellSize * 0.25, side, cellSize * 0.5);
+        else ctx.fillRect(b.index * cellSize + cellSize * 0.25, 0, cellSize * 0.5, side);
+        ctx.restore();
+      });
+
+      // Particles
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => {
+        p.life -= dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 320 * dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.max);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+      // Float combo banners
+      floatTexts = floatTexts.filter(f => f.life > 0);
+      floatTexts.forEach(f => {
+        f.life -= dt; f.y -= 36 * dt;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (f.life / f.max) * 1.4);
+        ctx.font = `900 ${f.size}px "Microsoft YaHei", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(15,18,40,0.85)';
+        ctx.strokeText(f.text, f.x, f.y);
+        ctx.fillStyle = f.color;
+        ctx.fillText(f.text, f.x, f.y);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // Wire UI buttons
+  document.getElementById('btnStartMap').onclick = () => { if (save.sound) bgm.play().catch(() => {}); showScreen('scrMap'); };
+  document.getElementById('btnStartEndless').onclick = () => startLevel(0);
+  document.getElementById('btnSoundTitle').onclick = toggleSound;
+  document.getElementById('btnSoundPlay').onclick = toggleSound;
+  document.getElementById('btnBackTitle').onclick = () => showScreen('scrTitle');
+  document.getElementById('btnUnlockAll').onclick = () => { save.unlocked = LEVELS.length; persist(); renderMap(); };
+  document.getElementById('btnExitMap').onclick = () => showScreen('scrMap');
+  document.getElementById('btnRestart').onclick = () => state && startLevel(state.def.id);
+  document.getElementById('btnHint').onclick = () => { if (state && !state.busy) state.hintPair = findHintMove(); };
+  document.getElementById('bHammer').onclick = () => {
+    if (!state || state.busy || state.boosters.hammer <= 0) return;
+    state.hammerArmed = !state.hammerArmed;
+    if (state.hammerArmed) showTip('小锤子已就绪：点击任意奶龙、冰块或木箱直接敲碎！');
+    updateHud();
+  };
+  document.getElementById('bShuffle').onclick = () => { if (state && !state.busy && state.boosters.shuffle > 0) shuffleBoard(true); };
+  document.getElementById('bMoves').onclick = () => {
+    if (!state || state.busy || state.boosters.extraMoves <= 0) return;
+    state.boosters.extraMoves--; state.moves += 5;
+    playSfx('woohoo'); showTip('步数 +5！继续冲刺！'); updateHud();
+  };
+
+  syncBgm();
+})();
+</script>
+</body>
+</html>
