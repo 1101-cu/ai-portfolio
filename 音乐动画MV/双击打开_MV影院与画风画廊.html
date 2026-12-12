@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 程序化音乐动画 MV 影院与画风画廊</title>
+<style>
+  :root{--bg:#0b1018;--card:#131b29;--card2:#182336;--line:#25344d;--accent:#f59e0b;--teal:#2dd4bf;--blue:#60a5fa;--text:#eef3fa;--muted:#94a3b8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 72px}
+  .hero{background:linear-gradient(135deg,#131f33,#182438);border:1px solid var(--line);border-radius:18px;padding:28px 30px;margin-bottom:26px}
+  .hero h1{margin:0 0 8px;font-size:26px}
+  .hero p{margin:0;color:var(--muted);max-width:780px;font-size:14.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(45,212,191,.13);color:var(--teal);border:1px solid rgba(45,212,191,.28)}
+  .badge.warm{background:rgba(245,158,11,.14);color:#fcd34d;border-color:rgba(245,158,11,.3)}
+  .badge.blue{background:rgba(96,165,250,.14);color:#93c5fd;border-color:rgba(96,165,250,.3)}
+  h2{font-size:18px;margin:30px 0 14px;border-left:3px solid var(--accent);padding-left:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin:0 0 8px;font-size:15.5px;color:#fde68a}
+  .card p,.card li{font-size:13.5px;color:var(--muted)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;transition:transform .18s}
+  figure:hover{transform:translateY(-2px);border-color:var(--blue)}
+  figure img{width:100%;display:block;object-fit:cover}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  .audio-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .audio-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .audio-item strong{display:block;font-size:13.5px;margin-bottom:8px;color:var(--text)}
+  audio{width:100%;height:36px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;background:var(--accent);color:#111;font-weight:700;font-size:14px;cursor:pointer;border:none}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);font-weight:600}
+  .note{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:12px;padding:14px 16px;font-size:13.5px;color:#fde68a;margin-top:16px}
+  dialog{background:#070b11;border:1px solid var(--line);border-radius:14px;padding:12px;max-width:95vw;max-height:95vh}
+  dialog::backdrop{background:rgba(0,0,0,.85)}
+  dialog img{max-width:90vw;max-height:86vh;display:block;border-radius:8px}
+
+.cinema{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.cinema{grid-template-columns:1fr}}
+.player-box{background:#05080d;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+video{width:100%;display:block;background:#000;aspect-ratio:16/9}
+.now-meta{padding:14px 18px;background:var(--card)}
+.now-meta h3{margin:0 0 4px;font-size:17px;color:#fde68a}
+.now-meta p{margin:0;font-size:13.5px;color:var(--muted)}
+.playlist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;max-height:520px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.mv-item{text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:10px 12px;color:var(--text);cursor:pointer;font-family:inherit}
+.mv-item:hover{background:var(--card2)}
+.mv-item.active{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45)}
+.mv-item strong{display:block;font-size:13.5px}
+.mv-item span{font-size:12px;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <h1>AI 程序化音乐动画 MV 影院（9 支 1080p 全曲成片）</h1>
+    <p><b>零图生图 / 零视频生成模型</b>：全部角色、场景、粒子、转场与字幕均由 AI 编写纯代码（p5.js / p5.brush / Canvas 2D）通过无头 Chromium 逐帧渲染并经 FFmpeg 合成，配套 6 项自动化机器验收流水线（帧完整性、拍点对齐、字幕布局、响度 LUFS ±0.2、0 静止帧检测）。</p>
+    <div class="badges">
+      <span class="badge">9 支 H.264 1080p + AAC 通用编码</span>
+      <span class="badge warm">9 种纯代码程序化画风体系</span>
+      <span class="badge blue">含可复用 AIMV 工作流与 Agent Skill 包</span>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn" href="./03_AIMV程序化工作流与方法论/参考MV-歌词与画面对应分析_可视化报告.html" target="_blank">📊 打开参考 MV 量化拉片可视化报告</a>
+    </div>
+  </div>
+
+  <h2>一、在线/离线影院（点击右侧列表即可直接播放）</h2>
+  <div class="cinema">
+    <div class="player-box">
+      <video id="mvPlayer" controls preload="metadata" src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/mv_01_wohaoxiangni.mp4"></video>
+      <div class="now-meta">
+        <h3 id="nowTitle">01. 《我好想你》</h3>
+        <p id="nowDesc">最新全曲 1080p 30fps 成片，完整情绪弧线与节奏运镜。</p>
+      </div>
+    </div>
+    <div class="playlist"><button class="mv-item active" data-src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/mv_01_wohaoxiangni.mp4" data-title="《我好想你》" data-desc="最新全曲 1080p 30fps 成片，完整情绪弧线与节奏运镜。" onclick="playMV(this)"><strong>01. 《我好想你》</strong><span>程序化叙事 · 5:27</span></button><button class="mv-item" data-src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/mv_02_heibai.mp4" data-title="《黑白》银盐默片风" data-desc="52 镜全部通过机器验收；含局部留色引擎、二月长街逆流一镜到底与四格胶片窗合拢。" onclick="playMV(this)"><strong>02. 《黑白》银盐默片风</strong><span>35mm 胶片 + 局部留色 · 3:52</span></button><button class="mv-item" data-src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/mv_03_tuotaihuangu.mp4" data-title="《脱胎换骨》标准件概念" data-desc="概念叙事 MV《标准件》，双画布跨接缝交叉溶解转场，0 静止帧。" onclick="playMV(this)"><strong>03. 《脱胎换骨》标准件概念</strong><span>94 镜 / 23 场景 · 4:30</span></button><button class="mv-item" data-src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/mv_04_renzhendexue.mp4" data-title="《认真的雪》" data-desc="1080p 30fps 全曲程序化雪景与氛围光影渲染。" onclick="playMV(this)"><strong>04. 《认真的雪》</strong><span>雪景氛围叙事 · 4:19</span></button><button class="mv-item" data-src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/mv_05_lianren.mp4" data-title="《恋人》Antigravity 精修版" data-desc="全曲 1080p 精修迭代版本，精细化分镜叙事与氛围运镜。" onclick="playMV(this)"><strong>05. 《恋人》Antigravity 精修版</strong><span>精修迭代版 · 4:28</span></button><button class="mv-item" data-src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/mv_06_zhujue.mp4" data-title="《主角》手绘一镜到底" data-desc="含 2 处引擎级世界坐标真一镜到底 + 13 处离屏双画布真柔和叠化。" onclick="playMV(this)"><strong>06. 《主角》手绘一镜到底</strong><span>70 镜玄幻叙事 · 4:12</span></button><button class="mv-item" data-src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/mv_07_wotaiben.mp4" data-title="《我太笨》水彩墨线风" data-desc="含 11.7s / 7.8s 双长镜头与 5 处接缝甩镜转场。" onclick="playMV(this)"><strong>07. 《我太笨》水彩墨线风</strong><span>51 镜长镜头 · 4:25</span></button><button class="mv-item" data-src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/mv_08_shengsheng.mp4" data-title="《生生》纸艺拼贴风" data-desc="手工纸纹、剪纸景深与暖冷光影叙事。" onclick="playMV(this)"><strong>08. 《生生》纸艺拼贴风</strong><span>纸艺剪贴层叠 · 4:18</span></button><button class="mv-item" data-src="https://github.com/1101-cu/ai-portfolio/releases/download/v1.0.0/mv_09_nalidoushini.mp4" data-title="《哪里都是你》像素 RPG 叙事" data-desc="32 色像素画布整数放大，原曲与成片响度完全一致 (-9.7 LUFS)。" onclick="playMV(this)"><strong>09. 《哪里都是你》像素 RPG 叙事</strong><span>86 镜完整故事 · 3:43</span></button></div>
+  </div>
+
+  <h2>二、九种纯代码程序化画风对比（点击放大）</h2>
+  <div class="gallery"><figure onclick="zoom('./02_分镜静帧与画风样图/九种程序化画风样图/00_拼版.png')"><img src="./02_分镜静帧与画风样图/九种程序化画风样图/00_拼版.png" alt="九种程序化画风总拼版对比"><figcaption>九种程序化画风总拼版对比</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/九种程序化画风样图/01_水彩+墨线（现状）.png')"><img src="./02_分镜静帧与画风样图/九种程序化画风样图/01_水彩+墨线（现状）.png" alt="01 · 水彩 + 墨线"><figcaption>01 · 水彩 + 墨线</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/九种程序化画风样图/02_剪纸拼贴.png')"><img src="./02_分镜静帧与画风样图/九种程序化画风样图/02_剪纸拼贴.png" alt="02 · 剪纸拼贴"><figcaption>02 · 剪纸拼贴</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/九种程序化画风样图/03_剪影·逆光.png')"><img src="./02_分镜静帧与画风样图/九种程序化画风样图/03_剪影·逆光.png" alt="03 · 剪影 · 逆光"><figcaption>03 · 剪影 · 逆光</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/九种程序化画风样图/04_线稿+一个强调色.png')"><img src="./02_分镜静帧与画风样图/九种程序化画风样图/04_线稿+一个强调色.png" alt="04 · 线稿 + 单强调色"><figcaption>04 · 线稿 + 单强调色</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/九种程序化画风样图/05_Riso 双色套印.png')"><img src="./02_分镜静帧与画风样图/九种程序化画风样图/05_Riso 双色套印.png" alt="05 · Riso 双色套印"><figcaption>05 · Riso 双色套印</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/九种程序化画风样图/06_低多边形.png')"><img src="./02_分镜静帧与画风样图/九种程序化画风样图/06_低多边形.png" alt="06 · 低多边形 Low-Poly"><figcaption>06 · 低多边形 Low-Poly</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/九种程序化画风样图/07_蓝图·工程图.png')"><img src="./02_分镜静帧与画风样图/九种程序化画风样图/07_蓝图·工程图.png" alt="07 · 蓝图 · 工程图"><figcaption>07 · 蓝图 · 工程图</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/九种程序化画风样图/08_厚涂平刷（gouache）.png')"><img src="./02_分镜静帧与画风样图/九种程序化画风样图/08_厚涂平刷（gouache）.png" alt="08 · 厚涂平刷 Gouache"><figcaption>08 · 厚涂平刷 Gouache</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/九种程序化画风样图/09_像素风.png')"><img src="./02_分镜静帧与画风样图/九种程序化画风样图/09_像素风.png" alt="09 · 像素游戏风"><figcaption>09 · 像素游戏风</figcaption></figure></div>
+
+  <h2>三、代表作全分辨率静帧、角色设定与分镜总览</h2>
+  <div class="gallery"><figure onclick="zoom('./02_分镜静帧与画风样图/黑白_静帧A_银盐回眸.png')"><img src="./02_分镜静帧与画风样图/黑白_静帧A_银盐回眸.png" alt="《黑白》静帧 A · 35mm 银盐默片回眸"><figcaption>《黑白》静帧 A · 35mm 银盐默片回眸</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/黑白_静帧B_破晓.png')"><img src="./02_分镜静帧与画风样图/黑白_静帧B_破晓.png" alt="《黑白》静帧 B · 破晓留色"><figcaption>《黑白》静帧 B · 破晓留色</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/黑白_分镜总览.png')"><img src="./02_分镜静帧与画风样图/黑白_分镜总览.png" alt="《黑白》52 镜分镜总览"><figcaption>《黑白》52 镜分镜总览</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/脱胎换骨_海报_标题.png')"><img src="./02_分镜静帧与画风样图/脱胎换骨_海报_标题.png" alt="《脱胎换骨》概念海报 · 标题"><figcaption>《脱胎换骨》概念海报 · 标题</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/脱胎换骨_静帧_天台.png')"><img src="./02_分镜静帧与画风样图/脱胎换骨_静帧_天台.png" alt="《脱胎换骨》全分辨率静帧 · 天台"><figcaption>《脱胎换骨》全分辨率静帧 · 天台</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/主角_静帧_长河夜.png')"><img src="./02_分镜静帧与画风样图/主角_静帧_长河夜.png" alt="《主角》全分辨率静帧 · 长河夜"><figcaption>《主角》全分辨率静帧 · 长河夜</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/主角_角色设定图.jpg')"><img src="./02_分镜静帧与画风样图/主角_角色设定图.jpg" alt="《主角》角色四视图与表情设定"><figcaption>《主角》角色四视图与表情设定</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/主角_70镜分镜总览.png')"><img src="./02_分镜静帧与画风样图/主角_70镜分镜总览.png" alt="《主角》70 镜关键帧总览"><figcaption>《主角》70 镜关键帧总览</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/哪里都是你_86镜分镜总览.png')"><img src="./02_分镜静帧与画风样图/哪里都是你_86镜分镜总览.png" alt="《哪里都是你》86 镜分镜总览"><figcaption>《哪里都是你》86 镜分镜总览</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/生生_风格对比_纸艺.png')"><img src="./02_分镜静帧与画风样图/生生_风格对比_纸艺.png" alt="同场景三画风对比 · 纸艺"><figcaption>同场景三画风对比 · 纸艺</figcaption></figure><figure onclick="zoom('./02_分镜静帧与画风样图/生生_风格对比_蜡笔.png')"><img src="./02_分镜静帧与画风样图/生生_风格对比_蜡笔.png" alt="同场景三画风对比 · 蜡笔"><figcaption>同场景三画风对比 · 蜡笔</figcaption></figure></div>
+</div>
+
+<dialog id="lb" onclick="this.close()"></dialog>
+<script>function zoom(src){const d=document.getElementById('lb');d.innerHTML='<img src="'+src+'" alt="放大预览">';d.showModal();}</script>
+
+<script>
+function playMV(btn){
+  document.querySelectorAll('.mv-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const v=document.getElementById('mvPlayer');
+  v.src=btn.dataset.src;
+  v.play().catch(()=>{});
+  document.getElementById('nowTitle').textContent=btn.querySelector('strong').textContent;
+  document.getElementById('nowDesc').textContent=btn.dataset.desc;
+}
+</script>
+</body></html>
