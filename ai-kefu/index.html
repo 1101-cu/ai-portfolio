@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灯花 · 企业 AI 客服平台 — 实机功能画廊与架构说明</title>
+<style>
+  :root{--bg:#090d14;--surface:#121a27;--surface2:#182336;--line:#24334c;--gold:#f5b942;--teal:#2dd4bf;--blue:#60a5fa;--text:#eef3fa;--muted:#93a4bc}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 15% 0%,#132a28 0%,#090d14 52%);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 76px}
+  .hero{background:linear-gradient(135deg,rgba(15,44,39,.92),rgba(15,24,38,.95));border:1px solid rgba(45,212,191,.28);border-radius:20px;padding:28px 32px;margin-bottom:24px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(45,212,191,.15);color:var(--teal);border:1px solid rgba(45,212,191,.28)}
+  .badge.gold{background:rgba(245,185,66,.16);color:var(--gold);border-color:rgba(245,185,66,.28)}
+  h1{margin:0 0 10px;font-size:28px}
+  .lead{margin:0 0 18px;color:#cbd5e1;max-width:900px;font-size:15px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;background:var(--teal);color:#042422;font-weight:800;font-size:14px;text-decoration:none}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.sec{background:var(--surface2);color:var(--text);border:1px solid var(--line);font-weight:600}
+  .note{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:22px 0 28px}
+  .feat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .feat b{display:block;color:var(--teal);font-size:15px;margin-bottom:6px}
+  .feat p{margin:0;font-size:13.5px;color:var(--muted)}
+  .sec-title{font-size:19px;margin:26px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+  .sec-title small{font-size:12.5px;color:var(--muted);font-weight:400}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px}
+  .shot{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in;transition:transform .16s,border-color .16s}
+  .shot:hover{transform:translateY(-2px);border-color:var(--teal)}
+  .shot img{width:100%;display:block;background:#f6f5f0}
+  .shot .cap{padding:12px 16px}
+  .shot .cap b{display:block;font-size:14.5px;margin-bottom:3px;color:var(--text)}
+  .shot .cap span{font-size:12.8px;color:var(--muted)}
+  .lb{position:fixed;inset:0;background:rgba(4,8,14,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:99;cursor:zoom-out}
+  .lb.open{display:flex}
+  .lb img{max-width:95vw;max-height:92vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  @media(max-width:600px){.gallery{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badges">
+      <span class="badge">☁️ Cloudflare Workers + KV 边缘全栈</span>
+      <span class="badge gold">⚡ 免登录隔离体验空间</span>
+      <span class="badge">100% 纯白标无水印</span>
+      <span class="badge">真实 DeepSeek 流式 RAG 问答</span>
+    </div>
+    <h1>灯花 · 企业 AI 客服平台（免登录在线体验版）</h1>
+    <p class="lead">面向中小企业的「3 分钟零代码 AI 客服建站 SaaS」独立开源/展示形态：访客打开即可免登录自动分配独立隔离沙盒，预置示范站点「星辰智造」与知识文档，支持 PDF / Word / Excel 前端零 CDN 解析、零资料冷启动建档、前缀缓存与中文 n-gram 精准召回、100% 纯白标独立客户页与 1 行官网浮窗嵌入。</p>
+    <div class="actions">
+      <a class="btn" href="https://denghua-platform.denghua-platform.workers.dev" target="_blank" rel="noopener">🚀 立即打开免登录在线体验站 ↗</a>
+      <a class="btn sec" href="../">← 返回作品集导览</a>
+    </div>
+    <div class="note">直链：<code>https://denghua-platform.denghua-platform.workers.dev</code>（国内部分企业受限网络如访问 <code>.workers.dev</code> 较慢，可切换网络或直接浏览下方 5 张实机截图）</div>
+  </div>
+
+  <div class="grid4">
+    <div class="feat">
+      <b>免登录多租户隔离沙盒</b>
+      <p>访问即自动创建隔离访客空间（限 3 站 / 300 次公开对话）并预置示范企业站与 2 篇知识文档；内置单 IP 频控防刷与自动清理机制，完全脱离商业/备案与生产环境。</p>
+    </div>
+    <div class="feat">
+      <b>零资料冷启动 + 零 CDN 文档解析</b>
+      <p>支持直接上传 PDF / Word (.docx) / Excel (.xlsx/.csv) / TXT，前端自托管解析并一键 AI 提炼与全量知识冲突体检；无现成文档时支持 6 维 AI 采访或导入往期聊天记录反向建档。</p>
+    </div>
+    <div class="feat">
+      <b>Token 成本双保险 RAG 引擎</b>
+      <p>通过前缀缓存重排最大化命中 DeepSeek 自动上下文缓存，超长知识库启用零依赖中文 2/3-gram IDF 精准召回并严格封顶上下文长度，防止知识库膨胀导致 Token 成本失控。</p>
+    </div>
+    <div class="feat">
+      <b>100% 纯白标交付与企微转人工</b>
+      <p>一键发布独立 <code>/s/&#123;slug&#125;</code> 客户访问页（无任何平台水印）、高清二维码与 1 行官网浮窗嵌入代码；支持桌面/微信手机双端实时预览、近 5 天数据分析导出与企微人工转接。</p>
+    </div>
+  </div>
+
+  <h2 class="sec-title">实机界面画廊（5 张展示版真实运行截图）<small>点击任意图片可放大查看细节</small></h2>
+  <div class="gallery">
+    <div class="shot" onclick="zoom(this)">
+      <img src="screenshots/01_home.jpg" alt="灯花企业 AI 客服平台首页">
+      <div class="cap"><b>1. 作品展示版首页 &amp; 实时 AI 演示助手</b><span>采用「灯火温玉」设计语言，免登录直达工作台，内置官方 AI 演示助手实时解答多租户架构、冷启动与白标嵌入机制。</span></div>
+    </div>
+    <div class="shot" onclick="zoom(this)">
+      <img src="screenshots/02_workbench.jpg" alt="企业客服站工作台与双端预览">
+      <div class="cap"><b>2. 客服站工作台 &amp; 桌面/微信手机双端实时预览</b><span>自动预置「星辰智造（示范体验站）」并即时发布 <code>/s/demo-*</code> 公开网址，支持「我有企业资料 / 无企业资料冷启动」切换与实时对话测试。</span></div>
+    </div>
+    <div class="shot" onclick="zoom(this)">
+      <img src="screenshots/03_knowledge.jpg" alt="云端企业知识库与 AI 冲突体检">
+      <div class="cap"><b>3. 云端企业知识库 · 截图学习 &amp; AI 冲突体检</b><span>支持直接上传 PDF/Word/Excel/TXT、AI 交叉扫描价格/营业时间冲突与重复项，以及拖拽/粘贴转人工聊天截图脱敏反哺知识库。</span></div>
+    </div>
+    <div class="shot" onclick="zoom(this)">
+      <img src="screenshots/04_settings.jpg" alt="独立站点访问与企微转接设置">
+      <div class="cap"><b>4. 独立站点访问控制、企微转接与 1 行官网嵌入</b><span>精细控制公开访问开关、敏感/盲区转企业微信人工、5 天数据留存，一键生成独立网址、高清 PNG 二维码与官网浮窗嵌入脚本。</span></div>
+    </div>
+    <div class="shot" onclick="zoom(this)">
+      <img src="screenshots/05_whitelabel_chat.jpg" alt="100% 纯白标独立客户访问页实测问答">
+      <div class="cap"><b>5. 100% 纯白标客户页（真实 DeepSeek 问答实测）</b><span>独立 <code>/s/demo-*</code> 客户页零平台水印，输入「StarBrew S1 买断多少钱？」由线上 DeepSeek 精准检索报价并主动承接销售咨询。</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="lb" id="lb" onclick="this.classList.remove('open')"><img id="lbImg" src="" alt=""></div>
+<script>
+function zoom(card){
+  document.getElementById('lbImg').src = card.querySelector('img').src;
+  document.getElementById('lb').classList.add('open');
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape') document.getElementById('lb').classList.remove('open'); });
+</script>
+</body>
+</html>
